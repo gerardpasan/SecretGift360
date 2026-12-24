@@ -1,0 +1,58 @@
+[
+ {
+  "version": "v18",
+  "fecha": "24/12/2026",
+  "titulo": "Avisos de actualización y novedades",
+  "cambios": [
+   "Al entrar después de una actualización, la app te dice que se ha actualizado y puedes ver qué ha cambiado con «Ver novedades».",
+   "Si sale una versión nueva mientras la usas, te avisa sin cortar lo que estés haciendo y actualizas cuando quieras."
+  ]
+ },
+ {
+  "version": "v17",
+  "fecha": "24/12/2026",
+  "titulo": "No se pierde lo escrito",
+  "cambios": [
+   "Tu nombre y lo escrito en Gente ya no se pierden si no pulsas el botón.",
+   "Aviso si quien organiza no está en la lista."
+  ]
+ },
+ {
+  "version": "v16",
+  "fecha": "24/12/2026",
+  "titulo": "Robar el regalo",
+  "cambios": [
+   "Nueva modalidad «Robar el regalo»: sala en directo con turnos sorteados.",
+   "Botón para compartir la app en la cabecera."
+  ]
+ },
+ {
+  "version": "v15",
+  "fecha": "24/12/2026",
+  "titulo": "Más control para quien organiza",
+  "cambios": [
+   "Botones para volver atrás y colores a un toque.",
+   "Participación que se cierra y se reabre.",
+   "Lista, detalles, regalos y notas solo cambian si quien organiza lo permite.",
+   "Regalo de Oro y Premio Limón en el resultado."
+  ]
+ },
+ {
+  "version": "v14",
+  "fecha": "24/12/2026",
+  "titulo": "Pantalla de inicio",
+  "cambios": [
+   "Pantalla de inicio con todos los sorteos.",
+   "Votar pasa a ser una pestaña.",
+   "El enlace lleva un nombre corto del sorteo."
+  ]
+ },
+ {
+  "version": "v10",
+  "fecha": "24/12/2026",
+  "titulo": "Votación en directo",
+  "cambios": [
+   "Votación de los regalos en directo, con QR, podio y clasificación. Quien queda último organiza el próximo."
+  ]
+ }
+]

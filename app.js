@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v17',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v18',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.origin+location.pathname:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -356,9 +356,9 @@ addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){const l=JSON.pars
 // la app instalada antes de la v14 arrancaba en #gente
 if(location.hash==='#gente'&&app()&&(H.length||Q.length))history.replaceState(null,'','#inicio');
 render();
-if('serviceWorker'in navigator&&HOSTED){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
- // versión nueva publicada: se avisa y se carga al tocar, sin perder nada
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const e=$('#toast');clearTimeout(tt);e.textContent='Hay una versión nueva';const b=document.createElement('button');b.textContent='Actualizar';b.onclick=()=>location.reload();e.append(b);e.hidden=false})}
+if('serviceWorker'in navigator&&HOSTED){navigator.serviceWorker.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
+ // el aviso de versión nueva y las novedades los da aviso360.js
+}
 $('#tour').addEventListener('close',()=>{seen();$('#tour').innerHTML=''});
 {let v=1;try{v=localStorage['secretgift360-recorrido']}catch{}if(!v&&!S.people.length&&!H.length&&!isInv(location.hash))tour(0)}
 }
