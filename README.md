@@ -11,9 +11,10 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - Uno a uno (cada cual ve directamente el suyo) o un mensaje para todo el grupo.
 - Historial de eventos, que se pueden copiar para uno nuevo sin repetir parejas.
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
-- Sin servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
+- El sorteo no usa servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
+- Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v9 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v10 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -22,6 +23,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 ## Historial de versiones
 
+- **v10 · 24/12/2026:** votación de los regalos en directo, con QR, podio y clasificación; quien queda último organiza el próximo.
 - **v9 · 24/12/2026:** tres paletas a elegir en cada amigo invisible; los participantes ven la misma.
 - **v8 · 24/12/2026:** guía para instalarla en Android, iPhone y ordenador, tras el recorrido y en el pie.
 - **v7 · 24/12/2026:** enlaces de WhatsApp mucho más cortos.
