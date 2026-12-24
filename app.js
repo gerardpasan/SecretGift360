@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v6',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v7',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.href.split('#')[0]:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -22,10 +22,9 @@ const draw=s=>{const ids=s.people.map(p=>p.id),bad=new Set;
  return go()?{m}:{err:'No sale ninguna combinación con estas reglas. Quita alguna pareja prohibida o permite regalos recíprocos.'}};
 
 
-/* Formato de enlaces #r- y #g-: no cambiarlo sin seguir leyendo el antiguo; hay mensajes ya enviados.
+/* Enlaces: #1… personal y #2… de grupo (desde v7), #r-… y #g-… (hasta v6). Hay que seguir leyéndolos todos: hay mensajes ya enviados.
    enlace personal: lleva el resultado ofuscado, no cifrado */
 const AB='abcdefghijklmnopqrstuvwxyz234567';
-const pack=o=>{const k=1+rnd(255),r=[k];let p=k,out='',v=0,n=0;new TextEncoder().encode(JSON.stringify(o)).forEach(x=>{p=(p*73+41)&255;r.push(x^p)});for(const x of r){v=v<<8|x;n+=8;while(n>=5){out+=AB[v>>n-5&31];n-=5}v&=(1<<n)-1}if(n)out+=AB[v<<5-n&31];return out};
 const unpack=t=>{try{const b=[];let v=0,n=0;for(const c of t){const i=AB.indexOf(c);if(i<0)return null;v=v<<5|i;n+=5;if(n>=8){b.push(v>>n-8&255);n-=8}v&=(1<<n)-1}let p=b[0];const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(b.slice(1).map(x=>{p=(p*73+41)&255;return x^p}))));return Array.isArray(o)&&o[1]?o:null}catch{return null}};
 
 const tel=t=>{t=String(t||'').trim();let d=t.replace(/\D/g,'');if(t.startsWith('+'));else if(d.startsWith('00'))d=d.slice(2);else if(d.length===9&&/^[67]/.test(d))d='34'+d;else if(!(d.length===11&&/^34[67]/.test(d)))return'';return d.length>=8&&d.length<=15?d:''};
@@ -44,10 +43,20 @@ const clone=()=>JSON.parse(JSON.stringify(S));
 const info=()=>[['Temática',S.theme],['Fecha',S.date&&dstr(S.date)+(S.time?', a las '+S.time:'')],['Lugar',S.place],['Presupuesto',S.max!==''&&'hasta '+S.max+' €'],['Normas',S.notes]].filter(x=>x[1]);
 const title=()=>S.name.trim()||'Amigo invisible';
 const text=(n,l)=>`¡Hola, ${n}! 🎁 Participas en «${title()}».\n\n${info().map(([a,b])=>`*${a}:* ${b}`).join('\n')}\n\nToca aquí para descubrir a quién regalas. Es solo para ti, ¡no lo enseñes!\n${l}`;
-const link=i=>base()+'#r-'+pack([P(i).n,P(S.pairs[i]).n,title().slice(0,40)]);
+/* formato corto: clave, suma de control y datos, sin lo que ya va escrito en el mensaje */
+const seal=(b,seed)=>{let last='';for(let t=0;t<255;t++){const k=1+(seed+t)%255;let p=k,c=k;b.forEach(x=>c=(c*31+x)&255);const o=[k];for(const x of[c,...b]){p=(p*73+41)&255;o.push(x^p)}const u=btoa(String.fromCharCode(...o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');if(/^[a-z\d]+$/i.test(u))return u;if(!last&&/[a-z\d]$/i.test(u))last=u}return last};
+const open1=u=>{try{const a=[...atob(u.replace(/-/g,'+').replace(/_/g,'/'))].map(x=>x.charCodeAt(0));let p=a[0],c=a[0];const b=a.slice(1).map(x=>{p=(p*73+41)&255;return x^p}),d=b.slice(1);d.forEach(x=>c=(c*31+x)&255);return d.length&&c===b[0]?d:null}catch{return null}};
+const enc=t=>[...new TextEncoder().encode(t)],dec=b=>new TextDecoder().decode(new Uint8Array(b));
+const isInv=h=>/^#?([rg]-|[12])/.test(h);
+const readLink=h=>{h=h.replace(/^#/,'');if(/^[rg]-/.test(h))return unpack(h.slice(2));const d=open1(h.slice(1));if(!d)return null;
+ if(h[0]==='1'){const[a,b]=dec(d).split('\0');return b?[a,b,'Amigo invisible']:null}
+ const l=[];for(let i=0;i<d.length;){const e=d.indexOf(0,i+3);if(e<0)return null;l.push([dec(d.slice(i+3,e)),d[i],d[i+1]<<8|d[i+2]]);i=e+1}const o=['Amigo invisible',h.slice(1,20),l];o.v=2;return o};
+const seed=i=>[...(S.id+i)].reduce((a,c)=>(a*31+c.charCodeAt(0))%65521,7);
+const link=i=>base()+'#1'+seal(enc(P(i).n+'\0'+P(S.pairs[i]).n),seed(i));
 /* enlace único para todo el grupo: cada uno toca su nombre y confirma con las 4 últimas cifras de su móvil */
 const chk=(d,k)=>{let h=2166136261^k;for(const c of d+'|'+k)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)%1e6||1};
-const glink=()=>{const ids=S.people.map(p=>p.id),k=ids.reduce((a,i,n)=>(a*31+ids.indexOf(S.pairs[i])+n+7)%99991,1);return base()+'#g-'+pack([title().slice(0,40),k,S.people.map(p=>[p.n,ids.indexOf(S.pairs[p.id]),p.me?0:chk(p.tel.slice(-4),k)])])};
+const chk2=d=>chk(d,7)%65535+1,okCifras=(d,o,x)=>(o.v?chk2(d):chk(d,o[1]))===x[2];
+const glink=()=>{const ids=S.people.map(p=>p.id);return base()+'#2'+seal(S.people.flatMap(p=>{const c=p.me?0:chk2(p.tel.slice(-4));return[ids.indexOf(S.pairs[p.id]),c>>8,c&255,...enc(p.n),0]}),seed(''))};
 const gtext=()=>`¡Hola a todos! 🎁 Ya está hecho el sorteo de «${title()}».\n\n${info().map(([a,b])=>`*${a}:* ${b}`).join('\n')}\n\nEntrad aquí, tocad vuestro nombre, poned las 4 últimas cifras de vuestro móvil y descubrid a quién regaláis. ¡No se lo digáis a nadie!\n${glink()}`;
 const wa=i=>S.demo?link(i):`https://wa.me/${P(i).tel}?text=${encodeURIComponent(text(P(i).n,link(i)))}`;
 
@@ -113,17 +122,17 @@ const HELP='<details class="help"><summary>¿Qué es esto?</summary><p>Alguien d
 let evt=null;const app=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inst=inv=>$('#inst').hidden=inv||app()||!!NAT;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e});addEventListener('appinstalled',()=>{$('#inst').hidden=true});
-const render=()=>{const h=location.hash.slice(1),r=h.startsWith('r-'),g=h.startsWith('g-');$('#nav').hidden=r||g;inst(r||g);
- if(g){const o=unpack(h.slice(2)),ok=o&&Array.isArray(o[2]);$('#h').textContent=ok?o[0]:'Vaya…';$('#meta').textContent=ok?'Ya está hecho el sorteo':'';slips(ok?o[2].map(x=>x[0]):[]);$('#main').innerHTML=ok?`<h2>¿Quién eres?</h2><div id="mio"><p>Toca tu nombre para ver a quién regalas.</p><div class="names">${o[2].map((x,i)=>`<button data-a="soy" data-i="${i}">${esc(x[0])}</button>`).join('')}</div></div>`:'<p class="note err">Este enlace está incompleto. Vuelve a tocarlo desde el mensaje de WhatsApp.</p>';$('#main').innerHTML+=HELP;return}
- if(r){const o=unpack(h.slice(2));$('#h').textContent=o?`¡Hola, ${o[0]}!`:'Vaya…';$('#meta').textContent=o?o[2]:'';slips([]);$('#main').innerHTML=o?slip(o)+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo():'<p class="note err">Este enlace está incompleto. Vuelve a tocarlo desde el mensaje de WhatsApp.</p>';$('#main').innerHTML+=HELP;return}
+const render=()=>{const h=location.hash.slice(1),r=/^(r-|1)/.test(h),g=/^(g-|2)/.test(h);$('#nav').hidden=r||g;inst(r||g);
+ if(g){const o=readLink(h),ok=o&&Array.isArray(o[2]);$('#h').textContent=ok?o[0]:'Vaya…';$('#meta').textContent=ok?'Ya está hecho el sorteo':'';slips(ok?o[2].map(x=>x[0]):[]);$('#main').innerHTML=ok?`<h2>¿Quién eres?</h2><div id="mio"><p>Toca tu nombre para ver a quién regalas.</p><div class="names">${o[2].map((x,i)=>`<button data-a="soy" data-i="${i}">${esc(x[0])}</button>`).join('')}</div></div>`:'<p class="note err">Este enlace está incompleto. Vuelve a tocarlo desde el mensaje de WhatsApp.</p>';$('#main').innerHTML+=HELP;return}
+ if(r){const o=readLink(h);$('#h').textContent=o?`¡Hola, ${o[0]}!`:'Vaya…';$('#meta').textContent=o?o[2]:'';slips([]);$('#main').innerHTML=o?slip(o)+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo():'<p class="note err">Este enlace está incompleto. Vuelve a tocarlo desde el mensaje de WhatsApp.</p>';$('#main').innerHTML+=HELP;return}
  const t=V[h]?h:'gente';head();$('#main').innerHTML=bar()+V[t]();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 const gkey=o=>'secretgift360-visto-'+o[1]+o[0];
 const A={
-soy(i){const o=unpack(location.hash.slice(3)),x=o[2][i];let v=null;try{v=localStorage[gkey(o)]}catch{}
+soy(i){const o=readLink(location.hash),x=o[2][i];let v=null;try{v=localStorage[gkey(o)]}catch{}
  if(!x[2])return ask(`<h2>${esc(x[0])} organiza</h2><p>Su resultado lo ve en su propia app.</p><button data-a="shut">Entendido</button>`);
  if(v!=null&&v!==i)return ask(`<h2>Este móvil ya es de ${esc(o[2][v]?.[0]||'otra persona')}</h2><p>Para que nadie mire el papelito de otro, cada móvil abre solo uno. Si lo compartís, pide a quien organiza tu mensaje individual.</p><button data-a="shut">Entendido</button>`);
  if(v===i)return A.soy2(i);ask(`<h2>¿Eres ${esc(x[0])}?</h2><form id="gf" data-i="${i}"><label class="f">Las 4 últimas cifras de tu móvil<input id="gc" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="mut">Así nadie abre el papelito de otro por error.</p><div id="gerr" role="alert"></div><div class="row"><button class="go">Ver a quién regalo</button><button type="button" data-a="shut">No soy yo</button></div></form>`);$('#gc').focus()},
-soy2(i){const o=unpack(location.hash.slice(3));try{localStorage[gkey(o)]=i}catch{}if(D.open)A.shut();$('#mio').innerHTML=slip([0,o[2][o[2][i][1]][0]])+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo()},
+soy2(i){const o=readLink(location.hash);try{localStorage[gkey(o)]=i}catch{}if(D.open)A.shut();$('#mio').innerHTML=slip([0,o[2][o[2][i][1]][0]])+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo()},
 tour(){tour(0)},tgo(i){tour(+i)},tend(){$('#tour').close()},
 demo(){if(S.people.length&&!S.demo){guarda();toast('Tu grupo está a salvo en Historial')}S=demoS();save();$('#tour').close();location.hash='#gente';render();scrollTo(0,0)},
 mio(){location.hash='#gente';let v=1;try{v=localStorage['secretgift360-recorrido']}catch{}if(!v)tour(0)},
@@ -143,7 +152,7 @@ abrir(i){const e=H.find(x=>x.id===i);guarda();H=H.filter(x=>x.id!==i);saveH();S=
 borra(i){const k=H.slice();H=H.filter(x=>x.id!==i);saveH();render();toast('Borrado del historial',()=>{H=k;saveH()})},
 shut(){D.close();D.innerHTML=''}};
 document.addEventListener('click',e=>{if(e.target.closest('#mass')){S.mass=true;save();setTimeout(render,400);return}const s=e.target.closest('[data-s]');if(s){const i=s.dataset.s;if(!S.sent.includes(i))S.sent.push(i);save();setTimeout(render,400);return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i)});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(f==='gf'){const o=unpack(location.hash.slice(3)),i=e.target.dataset.i,x=o[2][i];if(chk($('#gc').value.trim(),o[1])===x[2])A.soy2(i);else $('#gerr').innerHTML=`<p class="note err">Esas cifras no coinciden con el móvil de ${esc(x[0])}.</p>`;return}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(f==='gf'){const o=readLink(location.hash),i=e.target.dataset.i,x=o[2][i];if(okCifras($('#gc').value.trim(),o,x))A.soy2(i);else $('#gerr').innerHTML=`<p class="note err">Esas cifras no coinciden con el móvil de ${esc(x[0])}.</p>`;return}
  if(f==='addf'){const n=$('#pn').value.trim(),t=$('#pt').value;if(!n)return toast('Falta el nombre');if(!tel(t))return toast('Revisa el móvil. Si no es español, ponlo con prefijo: +33…');const c=S.people.length;addAll([[n,t]]);if(S.people.length>c)$('#pn').focus();else{$('#pn').value=n;$('#pt').value=t}}
  if(f==='mef'){const n=$('#men').value.trim();if(!n)return;if(S.people.some(p=>p.n.toLowerCase()===n.toLowerCase()))return toast('Ese nombre ya está');S.people.unshift({id:uid(),n,tel:'',me:true});save();render()}
  if(f==='manyf')addAll(lines($('#many').value));
@@ -155,5 +164,5 @@ if('serviceWorker'in navigator&&HOSTED){const had=!!navigator.serviceWorker.cont
  // versión nueva publicada: se avisa y se carga al tocar, sin perder nada
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const e=$('#toast');clearTimeout(tt);e.textContent='Hay una versión nueva';const b=document.createElement('button');b.textContent='Actualizar';b.onclick=()=>location.reload();e.append(b);e.hidden=false})}
 $('#tour').addEventListener('close',()=>{seen();$('#tour').innerHTML=''});
-{let v=1;try{v=localStorage['secretgift360-recorrido']}catch{}if(!v&&!S.people.length&&!/^#[rg]-/.test(location.hash))tour(0)}
+{let v=1;try{v=localStorage['secretgift360-recorrido']}catch{}if(!v&&!S.people.length&&!isInv(location.hash))tour(0)}
 }
