@@ -8,12 +8,14 @@ create table public.sg360_votaciones(
   title text not null check(length(title)<=60), pal int not null default 0,
   state text not null default 'sala' check(state in('sala','voto','podio','fin')),
   step int not null default 0, result jsonb,
+  abierta boolean not null default true, -- participación abierta: se puede entrar y cambiar el regalo propio
   created_at timestamptz not null default now());
 create index on public.sg360_votaciones(created_at);
 create table public.sg360_votantes(
   vot uuid not null references public.sg360_votaciones(id) on delete cascade,
   idx int not null, name text not null check(length(name) between 1 and 30), token_hash text,
   gift text not null default '' check(length(gift)<=60), pos int,
+  libre boolean not null default false, -- quien organiza le deja entrar aunque la participación esté cerrada
   primary key(vot,idx), constraint sg360_votantes_pos unique(vot,pos));
 create table public.sg360_votos(
   vot uuid not null, voter int not null, gift int not null,
@@ -62,8 +64,9 @@ create function public.sg360_entrar(p_code text,p_idx int) returns text language
 declare v public.sg360_votaciones; t text:=replace(gen_random_uuid()::text,'-',''); begin
  select * into v from public.sg360_votaciones where code=p_code;
  if v.id is null then raise exception 'Esta votación ya no existe.'; end if;
- if v.state not in('sala','voto') then raise exception 'La votación ya está cerrada.'; end if;
- update public.sg360_votantes set token_hash=public.sg360_h(t) where vot=v.id and idx=p_idx and token_hash is null;
+ if v.state not in('sala','voto') and not v.abierta then raise exception 'La votación ya está cerrada.'; end if;
+ if exists(select 1 from public.sg360_votantes where vot=v.id and idx=p_idx and token_hash is null and not libre) and not v.abierta then raise exception 'La participación está cerrada. Pide a quien organiza que te deje entrar.'; end if;
+ update public.sg360_votantes set token_hash=public.sg360_h(t),libre=false where vot=v.id and idx=p_idx and token_hash is null;
  if not found then raise exception 'Ese nombre ya ha entrado desde otro móvil. Si eres tú, pide a quien organiza que lo libere.'; end if;
  return t; end$$;
 
@@ -73,8 +76,8 @@ declare v public.sg360_votaciones; m public.sg360_votantes; o jsonb; r text; beg
  select * into v from public.sg360_votaciones where code=p_code;
  if v.id is null then raise exception 'Esta votación ya no existe. Se borran a los 30 días.'; end if;
  if p_token<>'' then select * into m from public.sg360_votantes where vot=v.id and token_hash=public.sg360_h(p_token); end if;
- o:=jsonb_build_object('title',v.title,'pal',v.pal,'state',v.state,'step',v.step,'result',v.result,'me',m.idx,'gift',m.gift,'own',case when m.pos<=v.step then m.pos end,
-  'people',(select jsonb_agg(jsonb_build_array(name,token_hash is not null,gift<>'') order by idx) from public.sg360_votantes where vot=v.id),
+ o:=jsonb_build_object('title',v.title,'pal',v.pal,'state',v.state,'step',v.step,'abierta',v.abierta,'result',v.result,'me',m.idx,'gift',m.gift,'own',case when m.pos<=v.step then m.pos end,
+  'people',(select jsonb_agg(jsonb_build_array(name,token_hash is not null,gift<>'',libre) order by idx) from public.sg360_votantes where vot=v.id),
   'total',(select count(pos) from public.sg360_votantes where vot=v.id),
   'gifts',case when v.state='voto' then (select jsonb_agg(gift order by pos) from public.sg360_votantes where vot=v.id and pos<=v.step) end,
   'mine',(select coalesce(jsonb_object_agg(gift,score),'{}') from public.sg360_votos where vot=v.id and voter=m.idx),
@@ -86,7 +89,8 @@ declare v public.sg360_votaciones; m public.sg360_votantes; o jsonb; r text; beg
 create function public.sg360_regalo(p_code text,p_token text,p_text text) returns void language plpgsql security definer set search_path='' as $$
 declare v public.sg360_votaciones; begin
  select * into v from public.sg360_votaciones where code=p_code for share;
- if v.state is distinct from 'sala' then raise exception 'La votación ya ha empezado y no se pueden cambiar los regalos.'; end if;
+ if v.id is null or not v.abierta then raise exception 'La participación está cerrada. Pide a quien organiza que la reabra.'; end if;
+ if coalesce(trim(p_text),'')='' then raise exception 'Escribe qué has regalado.'; end if;
  update public.sg360_votantes set gift=left(trim(p_text),60) where vot=v.id and token_hash=public.sg360_h(p_token);
  if not found then raise exception 'Vuelve a entrar con tu nombre.'; end if; end$$;
 
@@ -95,12 +99,13 @@ declare v public.sg360_votaciones; m int; begin
  select * into v from public.sg360_votaciones where code=p_code for share;
  select idx into m from public.sg360_votantes where vot=v.id and token_hash=public.sg360_h(p_token);
  if m is null then raise exception 'Vuelve a entrar con tu nombre.'; end if;
- if v.state<>'voto' then raise exception 'La votación no está abierta.'; end if;
+ if v.state<>'voto' then raise exception 'La votación está cerrada.'; end if;
+ if v.abierta then raise exception 'La votación está en pausa.'; end if;
  if p_gift is null or p_gift<0 or p_gift>v.step then raise exception 'Ese regalo todavía no ha salido.'; end if;
  if p_score is null or p_score not between 0 and 10 then raise exception 'La nota va del 1 al 10.'; end if;
  insert into public.sg360_votos values(v.id,m,p_gift,p_score) on conflict(vot,voter,gift) do update set score=excluded.score; end$$;
 
--- acciones de quien organiza: regalo (p_n = persona, p_datos = [texto]), empezar, siguiente (p_n = regalo actual), votos, publicar, liberar (p_n = persona), borrar
+-- acciones de quien organiza: regalo (p_n = persona, p_datos = [texto]), cerrar y reabrir la participación (conserva las notas; tras el podio, p_n=1 reabre también las notas), empezar, siguiente (p_n = regalo actual), votos, publicar, liberar (p_n = persona: suelta el nombre y le deja entrar), borrar
 create function public.sg360_host(p_host text,p_accion text,p_n int,p_datos jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare v public.sg360_votaciones; n int; begin
  select * into v from public.sg360_votaciones where host_hash=public.sg360_h(p_host) for update;
@@ -110,19 +115,31 @@ declare v public.sg360_votaciones; n int; begin
   if v.state='sala' then
    if (select count(*) from public.sg360_votantes where vot=v.id and gift<>'')<2 then raise exception 'Hacen falta al menos 2 regalos apuntados.'; end if;
    update public.sg360_votantes x set pos=q.p from (select idx,(row_number() over(order by gen_random_uuid())-1)::int p from public.sg360_votantes where vot=v.id and gift<>'') q where x.vot=v.id and x.idx=q.idx;
-   update public.sg360_votaciones set state='voto',step=0 where id=v.id; end if;
+   update public.sg360_votaciones set state='voto',step=0,abierta=false where id=v.id; end if;
+ elsif p_accion='reabrir' then
+  update public.sg360_votaciones set abierta=true,result=null,state=case when state in('sala','voto') then state when p_n=1 then 'voto' else 'podio' end where id=v.id;
+ elsif p_accion='cerrar' then
+  if (select count(*) from public.sg360_votantes where vot=v.id and gift<>'')<2 then raise exception 'Hacen falta al menos 2 regalos apuntados.'; end if;
+  -- con la votación en marcha, los regalos nuevos se barajan con los que aún no han salido
+  if v.state<>'sala' and v.abierta then
+   update public.sg360_votantes set pos=null where vot=v.id and pos>v.step;
+   update public.sg360_votantes x set pos=q.p from (select idx,(v.step+row_number() over(order by gen_random_uuid()))::int p from public.sg360_votantes where vot=v.id and gift<>'' and pos is null) q where x.vot=v.id and x.idx=q.idx;
+  end if;
+  update public.sg360_votaciones set abierta=false where id=v.id;
  elsif p_accion='regalo' then
-  if v.state<>'sala' then raise exception 'La votación ya ha empezado y no se pueden cambiar los regalos.'; end if;
+  if not v.abierta then raise exception 'La participación está cerrada. Reábrela para cambiar un regalo.'; end if;
+  if coalesce(trim(p_datos->>0),'')='' then raise exception 'Escribe el regalo.'; end if;
   update public.sg360_votantes set gift=left(trim(p_datos->>0),60) where vot=v.id and idx=p_n;
- elsif p_accion='siguiente' then update public.sg360_votaciones set step=step+1 where id=v.id and state='voto' and step=p_n and step<n-1;
+ elsif p_accion='siguiente' then update public.sg360_votaciones set step=step+1 where id=v.id and state='voto' and not abierta and step=p_n and step<n-1;
  elsif p_accion='votos' then
   if v.state='sala' then raise exception 'La votación no ha empezado.'; end if;
+  if v.abierta then raise exception 'Cierra antes la participación.'; end if;
   -- pedir los votos cierra la votación: nadie, tampoco quien organiza, puede mirar antes
   if v.state='voto' then update public.sg360_votaciones set state='podio' where id=v.id; end if;
   return jsonb_build_object('votos',(select coalesce(jsonb_agg(jsonb_build_array(voter,gift,score)),'[]') from public.sg360_votos where vot=v.id),
    'regalos',(select jsonb_agg(jsonb_build_array(pos,idx,gift) order by pos) from public.sg360_votantes where vot=v.id and pos is not null));
  elsif p_accion='publicar' then
-  if v.state in('sala','voto') then raise exception 'Primero hay que cerrar la votación.'; end if;
+  if v.state in('sala','voto') or v.abierta then raise exception 'Primero hay que cerrar la votación.'; end if;
   if pg_column_size(p_datos)>20000 then raise exception 'Demasiados datos.'; end if;
   if jsonb_typeof(p_datos->'list') is distinct from 'array' or jsonb_typeof(p_datos->'puestos') is distinct from 'array' or exists(
    select 1 from jsonb_array_elements(p_datos->'list') e where jsonb_typeof(e->'p') is distinct from 'number' or coalesce(jsonb_typeof(e->'a'),'null') not in('number','null')
@@ -130,8 +147,8 @@ declare v public.sg360_votaciones; n int; begin
    select 1 from jsonb_array_elements(p_datos->'puestos') e where jsonb_typeof(e)<>'number') then raise exception 'Resultado no válido.'; end if;
   update public.sg360_votaciones set state=case when p_n=1 then 'fin' else 'podio' end,result=p_datos where id=v.id and state<>'fin';
  elsif p_accion='liberar' then
-  if v.state not in('sala','voto') then raise exception 'La votación ya está cerrada.'; end if;
-  delete from public.sg360_votos where vot=v.id and voter=p_n; update public.sg360_votantes set token_hash=null where vot=v.id and idx=p_n;
+  if v.state not in('sala','voto') and not v.abierta then raise exception 'La votación ya está cerrada.'; end if;
+  delete from public.sg360_votos where vot=v.id and voter=p_n; update public.sg360_votantes set token_hash=null,libre=true where vot=v.id and idx=p_n;
  elsif p_accion='borrar' then delete from public.sg360_votaciones where id=v.id;
  else raise exception 'Acción desconocida.'; end if;
  return null; end$$;

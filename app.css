@@ -78,7 +78,7 @@ main p a{color:var(--blue)}
 .rgo{margin-bottom:10px}.podio small strong{color:var(--ink)}
 
 /* inicio: mis sorteos */
-#vol{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:#fff;font:700 16px Gabarito,sans-serif;text-decoration:none}
+#vol{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border:2px solid #fff;border-radius:12px;color:#fff;font:700 16px Gabarito,sans-serif;text-decoration:none}
 .ini #hat{display:none}.ini header .in{grid-template-columns:1fr}.ini header #meta{margin:0 0 18px}.ini h1{font-size:34px;margin-bottom:2px}.ini main{padding-top:22px}
 .ancho{width:100%}.filtro{margin:14px 0 0}.sec{margin-top:26px}.sec h2{font-size:24px;margin-bottom:12px}.sec .n{color:var(--mut);font-size:18px}
 .carta{border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}.abre{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;width:100%;padding:16px 16px 6px;background:none;text-align:left;border-radius:0;font-weight:400}
@@ -88,3 +88,7 @@ main p a{color:var(--blue)}
 .pie{padding:2px 10px 6px;justify-content:flex-end}.pie button:not(.x){background:none;font-size:15px;padding:8px 10px;color:var(--blue)}
 .vacio{background:var(--soft);border-radius:18px;padding:24px;margin-top:20px}.vacio button{background:var(--bg)}.fin{margin-top:22px}.fin .carta:first-of-type{margin-top:10px}
 @media(max-width:420px){.abre{grid-template-columns:44px minmax(0,1fr)}.ico{width:44px;height:44px}.ico i{height:19px}.ico b{left:18px}}
+#vol[hidden]{display:none}.atras{margin:28px 0 0}
+.reab{margin:16px 0 22px}.top360 #col{background:none;color:#fff;border:2px solid #fff;width:44px;min-height:44px;padding:0;margin-left:auto}.top360 #col+button{margin-left:0;min-height:44px}#dlg .pals{margin-top:14px}
+.fichas .fuera{background:none;border:1.5px dashed var(--mut)}
+.premios{display:grid;gap:12px;margin:0 0 26px}.premio{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:16px;background:var(--soft);overflow-wrap:anywhere}.premio svg{width:100%;height:auto}.premio h3{margin:0;font-size:22px}.premio p{margin:4px 0 0}.premio p b{font-size:18px}.premio em{font:700 26px Gabarito,sans-serif}.premio svg{animation:un .5s ease-out}@media(min-width:700px){.premios{grid-template-columns:1fr 1fr}}
