@@ -14,15 +14,24 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - El sorteo no usa servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 - Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v10 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v11 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
 - Sube `VERSION` en `app.js` y en `sw.js` a la vez, el número `?v=` de `index.html` y `FECHA` en `app.js`.
 - Los enlaces `#1…` a `#6…` (desde v7; impar personal, par de grupo, según la paleta) y `#r-…` y `#g-…` (hasta v6) tienen que seguir leyéndose siempre: hay mensajes ya enviados.
 
+## Seguridad
+
+- Las tablas `sg360_` no son accesibles desde fuera; solo se usan funciones que comprueban código y clave. Las claves se guardan como huella.
+- Pedir los votos cierra la votación, así que nadie puede ver antes de quién es cada regalo.
+- Todo dato que llega de otro móvil se valida en el servidor y se escapa en pantalla.
+- Límite de votaciones por conexión con huella y sal diaria; no se guarda la IP.
+- Sin librerías externas en línea y con CSP estricta.
+
 ## Historial de versiones
 
+- **v11 · 24/12/2026:** refuerzo de seguridad de la votación.
 - **v10 · 24/12/2026:** votación de los regalos en directo, con QR, podio y clasificación; quien queda último organiza el próximo.
 - **v9 · 24/12/2026:** tres paletas a elegir en cada amigo invisible; los participantes ven la misma.
 - **v8 · 24/12/2026:** guía para instalarla en Android, iPhone y ordenador, tras el recorrido y en el pie.

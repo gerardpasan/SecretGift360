@@ -30,10 +30,27 @@ revoke all on public.sg360_votaciones,public.sg360_votantes,public.sg360_votos f
 create function public.sg360_h(t text) returns text language sql immutable set search_path='' as
 $$select encode(sha256(convert_to(coalesce(t,''),'UTF8')),'hex')$$;
 
+-- límite de creación por conexión: solo una huella con sal diaria, nunca la IP; se borra al día siguiente
+create table public.sg360_sal(dia date primary key, sal text not null default gen_random_uuid()::text);
+create table public.sg360_limites(dia date not null, h text not null, n int not null default 1, primary key(dia,h));
+alter table public.sg360_sal enable row level security;
+alter table public.sg360_limites enable row level security;
+revoke all on public.sg360_sal,public.sg360_limites from anon,authenticated;
+create function public.sg360_cupo() returns void language plpgsql security definer set search_path='' as $$
+declare j json; ip text; x int; begin
+ begin j:=nullif(current_setting('request.headers',true),'')::json; exception when others then j:=null; end;
+ ip:=coalesce(j->>'cf-connecting-ip',trim(split_part(j->>'x-forwarded-for',',',1)),'?');
+ insert into public.sg360_sal(dia) values(current_date) on conflict do nothing;
+ insert into public.sg360_limites as l(dia,h) select current_date,public.sg360_h(sal||ip) from public.sg360_sal where dia=current_date
+  on conflict(dia,h) do update set n=l.n+1 returning n into x;
+ if x>30 then raise exception 'Has abierto demasiadas votaciones hoy. Prueba mañana.'; end if; end$$;
+revoke execute on function public.sg360_cupo() from public,anon,authenticated;
+
 create function public.sg360_crear(p_title text,p_pal int,p_names text[]) returns jsonb language plpgsql security definer set search_path='' as $$
 declare c text; h text:=replace(gen_random_uuid()::text,'-',''); v uuid; b bytea; begin
  if coalesce(cardinality(p_names),0) not between 3 and 60 then raise exception 'Hacen falta entre 3 y 60 personas.'; end if;
- if (select count(*) from public.sg360_votaciones where created_at>now()-interval '1 day')>=300 then raise exception 'Hoy se han abierto demasiadas votaciones. Prueba mañana.'; end if;
+ if (select count(*) from public.sg360_votaciones where created_at>now()-interval '1 day')>=2000 then raise exception 'Hoy se han abierto demasiadas votaciones. Prueba mañana.'; end if;
+ perform public.sg360_cupo();
  loop b:=decode(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),'hex');
   select string_agg(substr('abcdefghjkmnpqrstuvwxyz23456789',1+get_byte(b,i)%31,1),'') into c from unnest(array[0,1,2,3,4,5,10,11]) i;
   exit when not exists(select 1 from public.sg360_votaciones where code=c); end loop;
@@ -100,11 +117,17 @@ declare v public.sg360_votaciones; n int; begin
  elsif p_accion='siguiente' then update public.sg360_votaciones set step=step+1 where id=v.id and state='voto' and step=p_n and step<n-1;
  elsif p_accion='votos' then
   if v.state='sala' then raise exception 'La votación no ha empezado.'; end if;
+  -- pedir los votos cierra la votación: nadie, tampoco quien organiza, puede mirar antes
+  if v.state='voto' then update public.sg360_votaciones set state='podio' where id=v.id; end if;
   return jsonb_build_object('votos',(select coalesce(jsonb_agg(jsonb_build_array(voter,gift,score)),'[]') from public.sg360_votos where vot=v.id),
    'regalos',(select jsonb_agg(jsonb_build_array(pos,idx,gift) order by pos) from public.sg360_votantes where vot=v.id and pos is not null));
  elsif p_accion='publicar' then
-  if v.state='sala' then raise exception 'La votación no ha empezado.'; end if;
+  if v.state in('sala','voto') then raise exception 'Primero hay que cerrar la votación.'; end if;
   if pg_column_size(p_datos)>20000 then raise exception 'Demasiados datos.'; end if;
+  if jsonb_typeof(p_datos->'list') is distinct from 'array' or jsonb_typeof(p_datos->'puestos') is distinct from 'array' or exists(
+   select 1 from jsonb_array_elements(p_datos->'list') e where jsonb_typeof(e->'p') is distinct from 'number' or coalesce(jsonb_typeof(e->'a'),'null') not in('number','null')
+    or length(coalesce(e->>'t',''))>60 or length(coalesce(e->>'g',''))>30 or length(coalesce(e->>'r',''))>30) or exists(
+   select 1 from jsonb_array_elements(p_datos->'puestos') e where jsonb_typeof(e)<>'number') then raise exception 'Resultado no válido.'; end if;
   update public.sg360_votaciones set state=case when p_n=1 then 'fin' else 'podio' end,result=p_datos where id=v.id and state<>'fin';
  elsif p_accion='liberar' then
   if v.state not in('sala','voto') then raise exception 'La votación ya está cerrada.'; end if;
@@ -118,4 +141,4 @@ do $$declare f text; begin foreach f in array array['sg360_crear(text,int,text[]
  execute 'revoke execute on function public.'||f||' from public'; execute 'grant execute on function public.'||f||' to anon,authenticated'; end loop; end$$;
 
 -- limpieza diaria (pg_cron)
-select cron.schedule('sg360-limpieza','17 4 * * *',$$delete from public.sg360_votaciones where created_at<now()-interval '30 days'$$);
+select cron.schedule('sg360-limpieza','17 4 * * *',$$delete from public.sg360_votaciones where created_at<now()-interval '30 days'; delete from public.sg360_limites where dia<current_date; delete from public.sg360_sal where dia<current_date$$);
