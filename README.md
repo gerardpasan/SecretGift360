@@ -14,7 +14,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - El sorteo no usa servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 - Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v16 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v17 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -31,6 +31,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 ## Historial de versiones
 
+- **v17 · 24/12/2026:** tu nombre y lo escrito en Gente ya no se pierden si no pulsas el botón; aviso si quien organiza no está en la lista.
 - **v16 · 24/12/2026:** nueva modalidad «Robar el regalo»: sala en directo con turnos sorteados. Botón para compartir la app en la cabecera.
 - **v15 · 24/12/2026:** botones para volver atrás; colores a un toque; el cubo lleva los nombres también en el enlace individual; participación que se cierra y se reabre; lista, detalles, regalos y notas solo cambian si quien organiza lo permite; Regalo de Oro y Premio Limón en el resultado.
 - **v14 · 24/12/2026:** pantalla de inicio con todos los sorteos; Votar pasa a ser una pestaña; el enlace lleva un nombre corto del sorteo.
