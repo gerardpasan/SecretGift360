@@ -4,7 +4,7 @@
   "description": "Organiza tu amigo invisible: apunta a la gente, sortea y envía a cada uno por WhatsApp a quién regala. Solo quien organiza necesita la app.",
   "lang": "es",
   "id": "./",
-  "start_url": "./#gente",
+  "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
   "background_color": "#cf2338",
