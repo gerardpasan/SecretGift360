@@ -13,15 +13,16 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
 - Sin servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 
-**Versión actual: v8 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v9 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
 - Sube `VERSION` en `app.js` y en `sw.js` a la vez, el número `?v=` de `index.html` y `FECHA` en `app.js`.
-- Los enlaces `#1…` y `#2…` (desde v7) y `#r-…` y `#g-…` (hasta v6) tienen que seguir leyéndose siempre: hay mensajes ya enviados.
+- Los enlaces `#1…` a `#6…` (desde v7; impar personal, par de grupo, según la paleta) y `#r-…` y `#g-…` (hasta v6) tienen que seguir leyéndose siempre: hay mensajes ya enviados.
 
 ## Historial de versiones
 
+- **v9 · 24/12/2026:** tres paletas a elegir en cada amigo invisible; los participantes ven la misma.
 - **v8 · 24/12/2026:** guía para instalarla en Android, iPhone y ordenador, tras el recorrido y en el pie.
 - **v7 · 24/12/2026:** enlaces de WhatsApp mucho más cortos.
 - **v6 · 24/12/2026:** arreglo: tras publicar, la caché podía mezclar la página nueva con el código anterior.
