@@ -1,7 +1,7 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v11',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
-const base=()=>HOSTED?location.href.split('#')[0]:WEB;
+const VERSION='v12',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const base=()=>HOSTED?location.origin+location.pathname:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};

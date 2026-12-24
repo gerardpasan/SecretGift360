@@ -1,5 +1,5 @@
 // SecretGift360 service worker. Sube VERSION a la vez que en app.js y ?v= en index.html.
-const VERSION='v11',CACHE='secretgift360-'+VERSION;
+const VERSION='v12',CACHE='secretgift360-'+VERSION;
 const CORE=['./','app.css?v='+VERSION.slice(1),'app.js?v='+VERSION.slice(1),'qr.js','manifest.webmanifest','icon.svg','icon-192.png','fonts/gabarito-700.woff2','fonts/gabarito-800.woff2','fonts/figtree-400.woff2','fonts/figtree-600.woff2','fonts/kalam-700.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>null)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('secretgift360-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
