@@ -13,15 +13,16 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
 - Sin servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 
-**Versión actual: v5 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v6 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
-- Sube `VERSION` en `app.js` y en `sw.js` a la vez, y `FECHA` en `app.js`.
+- Sube `VERSION` en `app.js` y en `sw.js` a la vez, el número `?v=` de `index.html` y `FECHA` en `app.js`.
 - No cambies el formato de los enlaces `#r-` y `#g-` sin seguir leyendo el antiguo: hay mensajes ya enviados.
 
 ## Historial de versiones
 
+- **v6 · 24/12/2026:** arreglo: tras publicar, la caché podía mezclar la página nueva con el código anterior.
 - **v5 · 24/12/2026:** historial de amigos invisibles para copiarlos; el envío uno a uno pasa a ser el principal y muestra el resultado directamente; las 4 cifras quedan solo para el mensaje de grupo. Quien recibe su resultado puede organizar el suyo, instalar la app o recomendarla.
 - **v4 · 24/12/2026:** la app pasa a su propia dirección, secretgift360.appsis360.com.
 - **v3 · 24/12/2026:** recorrido inicial, ejemplo para probar, ayuda para participantes y aviso de versión nueva.
