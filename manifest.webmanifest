@@ -1,0 +1,32 @@
+{
+  "name": "SecretGift360",
+  "short_name": "SecretGift360",
+  "description": "Organiza tu amigo invisible: apunta a la gente, sortea y envía a cada uno por WhatsApp a quién regala. Solo quien organiza necesita la app.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./#gente",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cf2338",
+  "theme_color": "#cf2338",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
