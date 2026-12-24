@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v7',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v8',FECHA='24/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.href.split('#')[0]:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -127,17 +127,25 @@ const render=()=>{const h=location.hash.slice(1),r=/^(r-|1)/.test(h),g=/^(g-|2)/
  if(r){const o=readLink(h);$('#h').textContent=o?`¡Hola, ${o[0]}!`:'Vaya…';$('#meta').textContent=o?o[2]:'';slips([]);$('#main').innerHTML=o?slip(o)+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo():'<p class="note err">Este enlace está incompleto. Vuelve a tocarlo desde el mensaje de WhatsApp.</p>';$('#main').innerHTML+=HELP;return}
  const t=V[h]?h:'gente';head();$('#main').innerHTML=bar()+V[t]();document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 const gkey=o=>'secretgift360-visto-'+o[1]+o[0];
+/* guía de instalación */
+const COMP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="icono de compartir" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg>';
+const SO={and:['Android',['Abre la app en <b>Chrome</b>.','Toca el menú <b>⋮</b>, arriba a la derecha.','Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b> y confirma.','Abre <b>SecretGift360</b> desde su icono.']],ios:['iPhone',['Abre la app en <b>Safari</b>. Si has llegado desde WhatsApp, copia la dirección aquí abajo y pégala en Safari.','Toca <b>Compartir</b> '+COMP+'.','Desliza y elige <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.','Abre <b>SecretGift360</b> desde su icono y organiza desde ahí: lo que hagas antes en Safari no pasa a la app.']],pc:['Ordenador',['Abre la app en <b>Chrome</b> o <b>Edge</b>.','Pulsa el icono de <b>instalar</b>, a la derecha de la barra de direcciones.','Confirma con <b>Instalar</b>.']]};
+const so=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'and':'pc';
+const guia=(t=so())=>{const d=$('#guia');d.innerHTML=`<div class="ttop"><h2 id="gt">Instalar SecretGift360</h2><button class="x" data-a="gfin" aria-label="Cerrar">×</button></div>${app()?'<p class="note">Ya la estás usando instalada. ¡Todo listo!</p>':'<p>Gratis y en menos de un minuto. Sin tienda de apps.</p>'}${evt?'<button class="go big" data-a="ahora" style="width:100%">Instalar ahora</button>':''}<div class="gtabs" role="tablist">${Object.entries(SO).map(([k,v])=>`<button role="tab" aria-selected="${k===t}" data-a="gtab" data-i="${k}">${v[0]}</button>`).join('')}</div><ol class="pasos">${SO[t][1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol><button data-a="gcopy" id="gcp" style="width:100%">Copiar la dirección</button><p id="gurl" hidden>${WEB}</p><p class="mut">Solo la necesita quien organiza. Quien participa abre su enlace y ya está.</p>`;if(!d.open)d.showModal()};
 const A={
 soy(i){const o=readLink(location.hash),x=o[2][i];let v=null;try{v=localStorage[gkey(o)]}catch{}
  if(!x[2])return ask(`<h2>${esc(x[0])} organiza</h2><p>Su resultado lo ve en su propia app.</p><button data-a="shut">Entendido</button>`);
  if(v!=null&&v!==i)return ask(`<h2>Este móvil ya es de ${esc(o[2][v]?.[0]||'otra persona')}</h2><p>Para que nadie mire el papelito de otro, cada móvil abre solo uno. Si lo compartís, pide a quien organiza tu mensaje individual.</p><button data-a="shut">Entendido</button>`);
  if(v===i)return A.soy2(i);ask(`<h2>¿Eres ${esc(x[0])}?</h2><form id="gf" data-i="${i}"><label class="f">Las 4 últimas cifras de tu móvil<input id="gc" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="mut">Así nadie abre el papelito de otro por error.</p><div id="gerr" role="alert"></div><div class="row"><button class="go">Ver a quién regalo</button><button type="button" data-a="shut">No soy yo</button></div></form>`);$('#gc').focus()},
 soy2(i){const o=readLink(location.hash);try{localStorage[gkey(o)]=i}catch{}if(D.open)A.shut();$('#mio').innerHTML=slip([0,o[2][o[2][i][1]][0]])+'<p>Que no se entere nadie. Guarda el mensaje de WhatsApp para volver a mirarlo.</p>'+promo()},
-tour(){tour(0)},tgo(i){tour(+i)},tend(){$('#tour').close()},
+tour(){tour(0)},tgo(i){tour(+i)},tend(){let v=1;try{v=localStorage['secretgift360-guia'];localStorage['secretgift360-guia']='1'}catch{}$('#tour').close();if(!v&&!app()&&!NAT)guia()},
 demo(){if(S.people.length&&!S.demo){guarda();toast('Tu grupo está a salvo en Historial')}S=demoS();save();$('#tour').close();location.hash='#gente';render();scrollTo(0,0)},
 mio(){location.hash='#gente';let v=1;try{v=localStorage['secretgift360-recorrido']}catch{}if(!v)tour(0)},
 empezar(){S=blank();save();location.hash='#gente';render();scrollTo(0,0)},
-async inst(){if(evt){evt.prompt();await evt.userChoice;evt=null;return}ask('<h2>Instala SecretGift360</h2><p><b>Android:</b> en Chrome, menú ⋮ y «Añadir a pantalla de inicio».</p><p><b>iPhone:</b> en Safari, Compartir y «Añadir a pantalla de inicio».</p><p>Solo la necesita quien organiza. Los demás abren su enlace de WhatsApp y ya está.</p><button data-a="shut">Entendido</button>')},
+async inst(){if(evt)return A.ahora();guia()},
+async ahora(){const e=evt;evt=null;if(!e)return guia();e.prompt();const c=await e.userChoice;if($('#guia').open)$('#guia').close();if(c.outcome==='accepted')toast('Instalada. Búscala en tu pantalla de inicio.')},
+guia(){guia()},gtab(i){guia(i)},gfin(){$('#guia').close()},
+async gcopy(){try{await navigator.clipboard.writeText(WEB);const b=$('#gcp');b.textContent='Dirección copiada ✓'}catch{$('#gurl').hidden=false}},
 async cp(){if(NAT){NAT.copy(gtext());return toast('Mensaje copiado')}try{await navigator.clipboard.writeText(gtext());toast('Mensaje copiado')}catch{ask('<p>Selecciona el texto y cópialo:</p><textarea id="ct" rows="9" readonly></textarea><p></p><button data-a="shut">Cerrar</button>');$('#ct').value=gtext();$('#ct').select()}},
 async pick(){if(NAT)return NAT.contacts();try{const c=await navigator.contacts.select(['name','tel'],{multiple:true});addAll(c.map(x=>[x.name?.[0],best(x.tel)]))}catch{toast('No se ha podido abrir la agenda')}},
 del(i){const u=clone(),n=P(i).n;S.people=S.people.filter(p=>p.id!==i);S.ex=S.ex.filter(e=>!e.includes(i));save();render();toast(n+' ya no participa',u)},

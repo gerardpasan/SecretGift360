@@ -13,7 +13,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
 - Sin servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 
-**Versión actual: v7 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v8 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -22,6 +22,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 ## Historial de versiones
 
+- **v8 · 24/12/2026:** guía para instalarla en Android, iPhone y ordenador, tras el recorrido y en el pie.
 - **v7 · 24/12/2026:** enlaces de WhatsApp mucho más cortos.
 - **v6 · 24/12/2026:** arreglo: tras publicar, la caché podía mezclar la página nueva con el código anterior.
 - **v5 · 24/12/2026:** historial de amigos invisibles para copiarlos; el envío uno a uno pasa a ser el principal y muestra el resultado directamente; las 4 cifras quedan solo para el mensaje de grupo. Quien recibe su resultado puede organizar el suyo, instalar la app o recomendarla.

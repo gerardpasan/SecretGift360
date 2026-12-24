@@ -52,3 +52,7 @@ main p a{color:var(--blue)}
 @media(max-width:380px){nav a{font-size:16px}}
 .promo{background:#ffcc00;color:#2b0c17;border-radius:18px;padding:22px;margin:34px 0 0}.promo h2{font-size:26px}.promo .row button{flex:1 1 150px;background:#fff;color:#002b66}.promo .row .go{background:#002b66;color:#fff}.promo>a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#002b66;font-weight:600}
 .reco{margin-top:28px;color:var(--mut)}.reco a{color:var(--blue)}
+#guia{max-height:92vh;overflow:auto}#guia .ttop{margin:0}#guia h2{margin:0}
+.gtabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:16px 0}.gtabs button{flex:1;padding:6px 4px;background:none}.gtabs [aria-selected=true]{background:var(--blue);color:var(--onblue)}
+.pasos{list-style:none;counter-reset:p;padding:0;margin:0 0 18px}.pasos li{counter-increment:p;display:flex;gap:12px;padding:8px 0}.pasos li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:#ffcc00;color:#002b66;font:700 16px/30px Gabarito,sans-serif;text-align:center}
+#guia .mut{margin:14px 0 0}
