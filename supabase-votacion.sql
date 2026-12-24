@@ -159,3 +159,73 @@ do $$declare f text; begin foreach f in array array['sg360_crear(text,int,text[]
 
 -- limpieza diaria (pg_cron)
 select cron.schedule('sg360-limpieza','17 4 * * *',$$delete from public.sg360_votaciones where created_at<now()-interval '30 days'; delete from public.sg360_limites where dia<current_date; delete from public.sg360_sal where dia<current_date$$);
+
+-- ---------- Modalidad «Robar el regalo»: sala con turnos sorteados ----------
+-- Se guardan nombres y orden de turnos (nunca teléfonos ni regalos). Se borra a los 30 días.
+create table public.sg360_robos(
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique, host_hash text not null,
+  title text not null check(length(title)<=60), pal int not null default 0,
+  state text not null default 'sala' check(state in('sala','turnos')),
+  orden int[] not null default '{}',
+  created_at timestamptz not null default now());
+create index on public.sg360_robos(created_at);
+create table public.sg360_robos_gente(
+  sala uuid not null references public.sg360_robos(id) on delete cascade,
+  idx int not null, name text not null check(length(name) between 1 and 30), token_hash text,
+  falta boolean not null default false, primary key(sala,idx));
+alter table public.sg360_robos enable row level security;
+alter table public.sg360_robos_gente enable row level security;
+revoke all on public.sg360_robos,public.sg360_robos_gente from anon,authenticated;
+
+create function public.sg360_robo_crear(p_title text,p_pal int,p_names text[]) returns jsonb language plpgsql security definer set search_path='' as $$
+declare c text; h text:=replace(gen_random_uuid()::text,'-',''); v uuid; b bytea; begin
+ if coalesce(cardinality(p_names),0) not between 3 and 60 then raise exception 'Hacen falta entre 3 y 60 personas.'; end if;
+ if (select count(*) from public.sg360_robos where created_at>now()-interval '1 day')>=2000 then raise exception 'Hoy se han abierto demasiadas salas. Prueba mañana.'; end if;
+ perform public.sg360_cupo();
+ loop b:=decode(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),'hex');
+  select string_agg(substr('abcdefghjkmnpqrstuvwxyz23456789',1+get_byte(b,i)%31,1),'') into c from unnest(array[0,1,2,3,4,5,10,11]) i;
+  exit when not exists(select 1 from public.sg360_robos where code=c); end loop;
+ insert into public.sg360_robos(code,host_hash,title,pal) values(c,public.sg360_h(h),left(coalesce(nullif(trim(p_title),''),'Robar el regalo'),60),greatest(0,least(9,coalesce(p_pal,0)))) returning id into v;
+ insert into public.sg360_robos_gente(sala,idx,name) select v,(o-1)::int,trim(n) from unnest(p_names) with ordinality t(n,o);
+ return jsonb_build_object('code',c,'host',h); end$$;
+
+create function public.sg360_robo_entrar(p_code text,p_idx int) returns text language plpgsql security definer set search_path='' as $$
+declare v public.sg360_robos; t text:=replace(gen_random_uuid()::text,'-',''); begin
+ select * into v from public.sg360_robos where code=p_code;
+ if v.id is null then raise exception 'Esta sala ya no existe.'; end if;
+ update public.sg360_robos_gente set token_hash=public.sg360_h(t) where sala=v.id and idx=p_idx and token_hash is null and not falta;
+ if not found then raise exception 'Ese nombre no está libre. Si eres tú, pide a quien organiza que lo libere.'; end if;
+ return t; end$$;
+
+create function public.sg360_robo_ver(p_code text,p_token text,p_rev text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v public.sg360_robos; o jsonb; r text; begin
+ select * into v from public.sg360_robos where code=p_code;
+ if v.id is null then raise exception 'Esta sala ya no existe. Se borran a los 30 días.'; end if;
+ o:=jsonb_build_object('title',v.title,'pal',v.pal,'state',v.state,'orden',to_jsonb(v.orden),
+  'me',case when p_token<>'' then (select idx from public.sg360_robos_gente where sala=v.id and token_hash=public.sg360_h(p_token)) end,
+  'people',(select jsonb_agg(jsonb_build_array(name,token_hash is not null,falta) order by idx) from public.sg360_robos_gente where sala=v.id));
+ r:=md5(o::text); if r=p_rev then return null; end if;
+ return o||jsonb_build_object('rev',r); end$$;
+
+-- acciones de quien organiza: falta (p_n: marca o desmarca que no ha venido), liberar (p_n), lanzar, reabrir, borrar
+create function public.sg360_robo_host(p_host text,p_accion text,p_n int) returns jsonb language plpgsql security definer set search_path='' as $$
+declare v public.sg360_robos; begin
+ select * into v from public.sg360_robos where host_hash=public.sg360_h(p_host) for update;
+ if v.id is null then raise exception 'Esta sala ya no existe. Se borran a los 30 días.'; end if;
+ if p_accion='borrar' then delete from public.sg360_robos where id=v.id; return null; end if;
+ if p_accion='reabrir' then update public.sg360_robos set state='sala',orden='{}' where id=v.id; return null; end if;
+ if p_accion='liberar' then update public.sg360_robos_gente set token_hash=null where sala=v.id and idx=p_n;
+ elsif p_accion='falta' then
+  if v.state<>'sala' then raise exception 'Los turnos ya están repartidos. Reabre la sala para cambiar quién juega.'; end if;
+  update public.sg360_robos_gente set falta=not falta,token_hash=null where sala=v.id and idx=p_n;
+ elsif p_accion='lanzar' then
+  if v.state<>'sala' then raise exception 'Los turnos ya están repartidos.'; end if;
+  if (select count(*) from public.sg360_robos_gente where sala=v.id and not falta)<3 then raise exception 'Hacen falta al menos 3 personas.'; end if;
+  update public.sg360_robos set state='turnos',orden=(select array_agg(idx order by gen_random_uuid()) from public.sg360_robos_gente where sala=v.id and not falta) where id=v.id;
+ else raise exception 'Acción desconocida.'; end if;
+ return null; end$$;
+do $$declare f text; begin foreach f in array array['sg360_robo_crear(text,int,text[])','sg360_robo_entrar(text,int)','sg360_robo_ver(text,text,text)','sg360_robo_host(text,text,int)'] loop
+ execute 'revoke execute on function public.'||f||' from public'; execute 'grant execute on function public.'||f||' to anon,authenticated'; end loop; end$$;
+
+select cron.schedule('sg360-robos-limpieza','19 4 * * *',$$delete from public.sg360_robos where created_at<now()-interval '30 days'$$);
