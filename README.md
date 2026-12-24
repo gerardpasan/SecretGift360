@@ -8,11 +8,12 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 - Participantes desde la agenda (Android con Chrome), a mano, pegando una lista o con un archivo .vcf.
 - Temática, fecha, lugar, presupuesto, normas y parejas prohibidas.
-- Un mensaje para todo el grupo o uno a uno.
+- Uno a uno (cada cual ve directamente el suyo) o un mensaje para todo el grupo.
+- Historial de eventos, que se pueden copiar para uno nuevo sin repetir parejas.
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
 - Sin servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
 
-**Versión actual: v4 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v5 (24/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -21,6 +22,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 ## Historial de versiones
 
+- **v5 · 24/12/2026:** historial de amigos invisibles para copiarlos; el envío uno a uno pasa a ser el principal y muestra el resultado directamente; las 4 cifras quedan solo para el mensaje de grupo. Quien recibe su resultado puede organizar el suyo, instalar la app o recomendarla.
 - **v4 · 24/12/2026:** la app pasa a su propia dirección, secretgift360.appsis360.com.
 - **v3 · 24/12/2026:** recorrido inicial, ejemplo para probar, ayuda para participantes y aviso de versión nueva.
 - **v2 · 24/12/2026:** logo nuevo.

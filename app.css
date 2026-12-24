@@ -47,3 +47,8 @@ main{padding-bottom:48px;min-height:46vh}[hidden]{display:none!important}
 .tin h2{font-size:31px}.tin p{font-size:17px}.tin ul{margin:0 0 24px;padding:0;list-style:none}.tin li{padding:7px 0 7px 28px;position:relative}.tin li::before{content:"";position:absolute;left:4px;top:15px;width:11px;height:11px;border-radius:50%;background:#ffcc00;box-shadow:0 0 0 2px #002b66}
 .tnav{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.tnav button{flex:1 1 140px;min-height:54px}
 main p a{color:var(--blue)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.names button{min-height:58px;font-size:18px;overflow-wrap:anywhere}
+.hist li{flex-wrap:wrap}.hist li>span:first-child{flex:1 1 220px}.hist i{font-style:normal;font-size:14px;background:#ffcc00;color:#2b0c17;border-radius:6px;padding:2px 7px;white-space:nowrap}.note .btn,.note .row button{background:var(--bg)}
+@media(max-width:380px){nav a{font-size:16px}}
+.promo{background:#ffcc00;color:#2b0c17;border-radius:18px;padding:22px;margin:34px 0 0}.promo h2{font-size:26px}.promo .row button{flex:1 1 150px;background:#fff;color:#002b66}.promo .row .go{background:#002b66;color:#fff}.promo>a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#002b66;font-weight:600}
+.reco{margin-top:28px;color:var(--mut)}.reco a{color:var(--blue)}
