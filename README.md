@@ -4,7 +4,7 @@
 
 Usar la app: [secretgift360.appsis360.com](https://secretgift360.appsis360.com) · Ficha: [appsis360.com/apps/secretgift360/](https://appsis360.com/apps/secretgift360/) · Manual: [appsis360.com/apps/secretgift360/manual/](https://appsis360.com/apps/secretgift360/manual/)
 
-Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a quién regala cada uno. Solo quien organiza necesita la app.
+Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp), **Roba un regalo** (turnos sorteados en directo) y **Lista de deseos** (cada uno reserva lo que regala sin que lo vea quien la hizo).
 
 - Participantes desde la agenda (Android con Chrome), a mano, pegando una lista o con un archivo .vcf.
 - Temática, fecha, lugar, presupuesto, normas y parejas prohibidas.
@@ -12,25 +12,29 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 - Pantalla «Mis sorteos» con todos los que organizas y en los que participas. Se pueden copiar sin repetir parejas.
 - Recorrido inicial, ejemplo sin envíos y ayuda para quien recibe el enlace.
 - El sorteo no usa servidor: los datos se quedan en el dispositivo de quien organiza y el resultado viaja codificado (no cifrado) en el enlace.
+- Lista de deseos (`#d…`): un solo enlace para todo el grupo, en Supabase (`supabase-listas.sql`). No caduca: se conserva hasta que la borra quien la hizo. `#m…` es el acceso privado del dueño para otro móvil.
 - Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v17 (24/12/2026).** Aparece en el pie de la app.
+**Versión actual: v20 (25/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
 - Sube `VERSION` en `app.js` y en `sw.js` a la vez, el número `?v=` de `index.html` y `FECHA` en `app.js`.
-- Los enlaces `#1…` a `#6…` (desde v7; impar personal, par de grupo, según la paleta) y `#r-…` y `#g-…` (hasta v6) tienen que seguir leyéndose siempre: hay mensajes ya enviados.
+- Los enlaces `#1…` a `#6…` (desde v7; impar personal, par de grupo, según la paleta) y `#r-…` y `#g-…` (hasta v6), `#v…`, `#w…`, `#d…` y `#m…` tienen que seguir leyéndose siempre: hay mensajes ya enviados.
 
 ## Seguridad
 
 - Las tablas `sg360_` no son accesibles desde fuera; solo se usan funciones que comprueban código y clave. Las claves se guardan como huella.
 - Pedir los votos cierra la votación, así que nadie puede ver antes de quién es cada regalo.
 - Todo dato que llega de otro móvil se valida en el servidor y se escapa en pantalla.
-- Límite de votaciones por conexión con huella y sal diaria; no se guarda la IP.
+- Lista de deseos: dos claves, guardadas solo como huella. La del dueño nunca recibe reservas, salvo al abrir los regalos o en la lista de un niño con «Ver reservas». Cada invitado solo cambia lo suyo. Quien hizo la lista podría ver las reservas si abre el enlace del grupo en otro móvil: la app lo avisa.
+- Las fotos se reducen y se vuelven a codificar en el móvil, sin ubicación; el servidor solo admite JPEG de hasta 80 KB, 40 por lista y 200 MB en total.
+- Límite de votaciones, listas, reservas y fotos por conexión con huella y sal diaria; no se guarda la IP.
 - Sin librerías externas en línea y con CSP estricta.
 
 ## Historial de versiones
 
+- **v20 · 25/12/2026:** Lista de deseos con fotos, reservas en secreto, regalos a medias y copia de un año a otro; inicio con tres botones (Amigo invisible, Roba un regalo y Lista de deseos); arreglo de botones que no se leían.
 - **v19 · 25/12/2026:** enlace «Privacidad» en el pie con el compromiso de privacidad y lo que guarda la app (`privacidad360.js`).
 - **v18 · 24/12/2026:** aviso común de las apps 360 al entrar tras una actualización, con «Ver novedades» (`novedades.json`); sustituye al aviso propio.
 - **v17 · 24/12/2026:** tu nombre y lo escrito en Gente ya no se pierden si no pulsas el botón; aviso si quien organiza no está en la lista.

@@ -1,5 +1,16 @@
 [
  {
+  "version": "v20",
+  "fecha": "25/12/2026",
+  "titulo": "Lista de deseos",
+  "cambios": [
+   "Nueva «Lista de deseos»: apuntas lo que quieres, con foto, tienda, talla o color, y la mandas al grupo con un solo enlace.",
+   "Cada uno reserva en secreto lo que te regala, solo o entre varios, y nadie repite. Tú no ves nada hasta que abras los regalos.",
+   "Las listas se conservan de un año a otro y se pueden copiar.",
+   "El inicio tiene tres botones: Amigo invisible, Roba un regalo y Lista de deseos."
+  ]
+ },
+ {
   "version": "v19",
   "fecha": "25/12/2026",
   "titulo": "Tu privacidad, a la vista",
