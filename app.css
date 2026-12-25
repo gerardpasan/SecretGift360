@@ -109,3 +109,4 @@ div.f{margin:0 0 14px}.lab{font-size:15px;font-weight:600;display:block;margin-b
 .note .row button.go,.note .btn.go{background:var(--blue);color:var(--onblue)}.demo .row button.go,.demo>button.go{background:var(--sup);color:#fff}.note>button:not(.go){background:var(--bg)}
 /* en el inicio el nombre ya es el título */
 .ini .top360 small{display:none}
+.hecho{background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600;overflow-wrap:anywhere}

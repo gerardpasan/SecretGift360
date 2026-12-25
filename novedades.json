@@ -1,5 +1,14 @@
 [
  {
+  "version": "v22",
+  "fecha": "25/12/2026",
+  "titulo": "Añadir deseos, más rápido",
+  "cambios": [
+   "«Guardar y más deseos»: apuntas varios seguidos sin volver a la lista.",
+   "La lista queda más despejada."
+  ]
+ },
+ {
   "version": "v21",
   "fecha": "25/12/2026",
   "titulo": "Título del inicio",
