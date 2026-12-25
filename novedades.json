@@ -1,5 +1,13 @@
 [
  {
+  "version": "v23",
+  "fecha": "25/12/2026",
+  "titulo": "Pantalla principal",
+  "cambios": [
+   "La app se abre siempre en la pantalla principal, con los tres botones: Amigo invisible, Roba un regalo y Lista de deseos. Te pregunta «¿Qué tramas hoy?» y tú eliges."
+  ]
+ },
+ {
   "version": "v22",
   "fecha": "25/12/2026",
   "titulo": "Añadir deseos, más rápido",
