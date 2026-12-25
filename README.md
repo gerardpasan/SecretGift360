@@ -31,6 +31,7 @@ Organiza un amigo invisible: apunta a la gente, sortea y envía por WhatsApp a q
 
 ## Historial de versiones
 
+- **v19 · 25/12/2026:** enlace «Privacidad» en el pie con el compromiso de privacidad y lo que guarda la app (`privacidad360.js`).
 - **v18 · 24/12/2026:** aviso común de las apps 360 al entrar tras una actualización, con «Ver novedades» (`novedades.json`); sustituye al aviso propio.
 - **v17 · 24/12/2026:** tu nombre y lo escrito en Gente ya no se pierden si no pulsas el botón; aviso si quien organiza no está en la lista.
 - **v16 · 24/12/2026:** nueva modalidad «Robar el regalo»: sala en directo con turnos sorteados. Botón para compartir la app en la cabecera.
