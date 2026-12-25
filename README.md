@@ -15,7 +15,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 - Lista de deseos (`#d…`): un solo enlace para todo el grupo, en Supabase (`supabase-listas.sql`). No caduca: se conserva hasta que la borra quien la hizo. `#m…` es el acceso privado del dueño para otro móvil.
 - Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v20 (25/12/2026).** Aparece en el pie de la app.
+**Versión actual: v21 (25/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -34,6 +34,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 
 ## Historial de versiones
 
+- **v21 · 25/12/2026:** el título del inicio pasa a ser «SecretGift».
 - **v20 · 25/12/2026:** Lista de deseos con fotos, reservas en secreto, regalos a medias y copia de un año a otro; inicio con tres botones (Amigo invisible, Roba un regalo y Lista de deseos); arreglo de botones que no se leían.
 - **v19 · 25/12/2026:** enlace «Privacidad» en el pie con el compromiso de privacidad y lo que guarda la app (`privacidad360.js`).
 - **v18 · 24/12/2026:** aviso común de las apps 360 al entrar tras una actualización, con «Ver novedades» (`novedades.json`); sustituye al aviso propio.

@@ -107,3 +107,5 @@ main p a{color:var(--blue)}
 div.f{margin:0 0 14px}.lab{font-size:15px;font-weight:600;display:block;margin-bottom:6px}div.f .mut{margin:8px 0 0}.lfila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#lfile{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 .lcan{display:flex;align-items:center;gap:12px;margin:0 0 10px}.lcan b{flex:1;font-weight:600}.lcan button{width:46px;padding:0;font-size:22px}.lcan strong{min-width:1.6em;text-align:center;font-size:20px}label.note span{flex:1}
 .note .row button.go,.note .btn.go{background:var(--blue);color:var(--onblue)}.demo .row button.go,.demo>button.go{background:var(--sup);color:#fff}.note>button:not(.go){background:var(--bg)}
+/* en el inicio el nombre ya es el título */
+.ini .top360 small{display:none}

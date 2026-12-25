@@ -1,5 +1,13 @@
 [
  {
+  "version": "v21",
+  "fecha": "25/12/2026",
+  "titulo": "Título del inicio",
+  "cambios": [
+   "La pantalla de inicio se llama ahora «SecretGift»."
+  ]
+ },
+ {
   "version": "v20",
   "fecha": "25/12/2026",
   "titulo": "Lista de deseos",
