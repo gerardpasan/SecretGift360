@@ -34,6 +34,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 
 ## Historial de versiones
 
+- **v26 · 27/12/2026:** saludo del inicio que cambia según la hora, el día y las fechas (Navidad, Reyes, San Valentín…), con `saludo360.js` y `saludos.js`.
 - **v25 · 27/12/2026:** se retira «Letra grande»; pie más corto.
 - **v24 · 27/12/2026:** el botón atrás cierra ventanas y avisa antes de salir (`atras360.js`); «Letra grande» en el pie (`colores360.js`).
 - **v23 · 25/12/2026:** la app se abre siempre en la pantalla principal, con los tres botones y ninguno elegido; cada uno abre su apartado (`#amigos`, `#robo`, `#listas`).

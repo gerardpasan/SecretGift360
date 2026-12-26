@@ -1,5 +1,13 @@
 [
  {
+  "version": "v26",
+  "fecha": "27/12/2026",
+  "titulo": "Un saludo distinto cada rato",
+  "cambios": [
+   "Al abrir la app, un saludo que cambia según la hora del día, el día de la semana y las fechas señaladas, con un atajo a lo que más se usa en ese momento."
+  ]
+ },
+ {
   "version": "v25",
   "fecha": "27/12/2026",
   "titulo": "Más fácil de usar",

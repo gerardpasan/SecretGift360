@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v25',FECHA='25/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v26',FECHA='25/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.origin+location.pathname:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -394,7 +394,7 @@ ${me?'<div class="note"><b>Tu papelito</b><p>Tú también juegas. Ábrelo cuando
 
 <div class="row"><button data-a="undo">Anular el sorteo</button><a class="btn" href="#inicio">Volver al inicio</a></div>${S.demo?'':reco()}`},
 inicio:()=>{const p=pes(),mios=k=>[...(real(S)?[S]:[]),...H].filter(e=>robo(e)===(k==='robo')&&!acabado(e)).length+Q.filter(q=>isRobo(q.h)===(k==='robo')&&!q.fin).length;
-if(!p)return`<h2 class="trama">¿Qué tramas hoy? 🤫</h2><div class="puertas">${PESTS.map(([k,t,d])=>{const n=k==='lista'?L.filter(e=>!e.ab).length:mios(k);return`<a href="#${Object.keys(APT).find(x=>APT[x]===k)}"><b>${t}</b><span>${d}</span>${n?`<em>${k==='lista'?plural(n,'lista','listas'):n+' en marcha'}</em>`:''}</a>`}).join('')}</div><p class="row"><button data-a="tour">Cómo funciona</button></p>${reco()}`;
+if(!p)return`${window.saludo360?saludo360():''}<h2 class="trama">¿Qué tramas hoy? 🤫</h2><div class="puertas">${PESTS.map(([k,t,d])=>{const n=k==='lista'?L.filter(e=>!e.ab).length:mios(k);return`<a href="#${Object.keys(APT).find(x=>APT[x]===k)}"><b>${t}</b><span>${d}</span>${n?`<em>${k==='lista'?plural(n,'lista','listas'):n+' en marcha'}</em>`:''}</a>`}).join('')}</div><p class="row"><button data-a="tour">Cómo funciona</button></p>${reco()}`;
 const[,,que,nuevo]=PESTS.find(x=>x[0]===p),bot=`<p>${que}</p>`,sec=(t,l,c)=>l.length?`<section class="sec"><h2>${t} <span class="n">${l.length}</span></h2>${l.map(c).join('')}</section>`:'';
 if(p==='lista'){const vie=e=>e.ab||!!e.fecha&&lejos(e.fecha,60),o=[...L].sort((a,b)=>(a.fecha||'9')<(b.fecha||'9')?-1:1),v=o.filter(vie).reverse(),a=o.filter(e=>!vie(e));
  return bot+`<button class="go big ancho" data-a="lnueva">${nuevo}</button>${L.length?sec('Mis listas',a.filter(e=>e.d),cartaL)+sec('De otras personas',a.filter(e=>!e.d),cartaL)+sec('Anteriores',v,cartaL)+`<p class="mut" style="margin-top:24px">Las listas se conservan hasta que las borre quien las hizo.</p>${reco()}`:'<div class="vacio"><h2>Aún no tienes listas</h2><p>Aquí verás las tuyas y las que te manden, en cuanto abras su enlace. También las de otros años.</p><div class="row"><button data-a="tour">Cómo funciona</button><button data-a="ldemo">Probar con un ejemplo</button></div></div>'}`}
