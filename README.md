@@ -34,6 +34,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 
 ## Historial de versiones
 
+- **v24 · 27/12/2026:** el botón atrás cierra ventanas y avisa antes de salir (`atras360.js`); «Letra grande» en el pie (`colores360.js`).
 - **v23 · 25/12/2026:** la app se abre siempre en la pantalla principal, con los tres botones y ninguno elegido; cada uno abre su apartado (`#amigos`, `#robo`, `#listas`).
 - **v22 · 25/12/2026:** al añadir un deseo se puede guardar y seguir con otro sin salir; menos avisos en la lista; lo escrito en un deseo no se pierde si falla la conexión.
 - **v21 · 25/12/2026:** el título del inicio pasa a ser «SecretGift».
