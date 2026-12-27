@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v26',FECHA='25/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v27',FECHA='27/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.origin+location.pathname:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -338,7 +338,7 @@ const cartaL=e=>{const p=e.fecha&&lejos(e.fecha,8);return`<article class="carta"
 const lsubmit=(t,bt)=>{const f=t.id;
  if(f==='lnf'){const n=$('#lme').value.trim();if(!n)return toast('Escribe tu nombre'),true;const e=pack();apuntaL(lruta().i,{me:n,tok:e?.tok||tokn(),title:LT.d.title,name:LT.d.name,fecha:LT.d.fecha,pal:LT.d.pal,nino:LT.d.nino,ab:LT.d.abierta,n:LT.d.deseos.length});LT.d=null;lpoll(true);scrollTo(0,0);return true}
  if(f==='lcf'){const x={name:$('#cn').value.trim(),title:$('#ct').value.trim(),fecha:$('#cf').value};if(!x.name)return toast('Escribe tu nombre'),true;if(!x.title)return toast('Ponle un nombre a la lista'),true;if(!x.fecha)return toast('Elige el día de los regalos'),true;
-  if(lruta().k==='nueva')lhace(async()=>{const k=await rpc('lista_crear',{p_name:x.name,p_title:x.title,p_fecha:x.fecha,p_nino:!!LX.nino,p_pal:tinte('')});const e=apuntaL(k.i,{...x,d:k.d,nino:!!LX.nino,pal:tinte(''),n:0});location.hash='#'+lista0(e)+'-nuevo'});else lok(lhace(()=>lh('detalles',null,{...x,pal:LT.d.pal})),'Guardado');return true}
+  if(lruta().k==='nueva')lhace(async()=>{const k=await rpc('lista_crear',{p_name:x.name,p_title:x.title,p_fecha:x.fecha,p_nino:!!LX.nino,p_pal:tinte('')});const e=apuntaL(k.i,{...x,d:k.d,nino:!!LX.nino,pal:tinte(''),n:0});location.hash='#'+lista0(e)+'-nuevo';tempOfrece()});else lok(lhace(()=>lh('detalles',null,{...x,pal:LT.d.pal})),'Guardado');return true}
  if(f==='lyf'){const x={title:$('#yt').value.trim(),fecha:$('#yf').value};if(!x.fecha)return toast('Elige el día de los regalos'),true;A.shut();const d=LT.d;lhace(async()=>{const k=await lh('copiar',null,x);const e=apuntaL(k.i,{...x,title:x.title||d.title,d:k.d,name:d.name,nino:d.nino,pal:d.pal,n:d.deseos.length});location.hash='#'+lista0(e);toast('Copiada. Revisa los deseos.')});return true}
  if(f==='ldf'){const n=$('#ln').value.trim(),u=urlde($('#lu').value),b=lruta().b,mas=bt?.value==='mas';if(!n&&bt?.value==='fin'&&!$('#lu').value.trim()&&!$('#lz').value.trim()&&!$('#lo').value.trim()&&!LX.foto){location.hash='#'+b+'-deseos';return true}if(!n){toast('Escribe qué te gustaría');$('#ln').focus();return true}if(u===null){toast('Revisa el enlace: tiene que ser la dirección de la tienda, sin más texto');$('#lu').focus();return true}
   const x={name:n,url:u,talla:$('#lz').value.trim(),nota:$('#lo').value.trim(),top:$('#ltop').checked,cant:LX.cant},id=t.dataset.i||LX.id||null;
@@ -394,7 +394,7 @@ ${me?'<div class="note"><b>Tu papelito</b><p>Tú también juegas. Ábrelo cuando
 
 <div class="row"><button data-a="undo">Anular el sorteo</button><a class="btn" href="#inicio">Volver al inicio</a></div>${S.demo?'':reco()}`},
 inicio:()=>{const p=pes(),mios=k=>[...(real(S)?[S]:[]),...H].filter(e=>robo(e)===(k==='robo')&&!acabado(e)).length+Q.filter(q=>isRobo(q.h)===(k==='robo')&&!q.fin).length;
-if(!p)return`${window.saludo360?saludo360():''}<h2 class="trama">¿Qué tramas hoy? 🤫</h2><div class="puertas">${PESTS.map(([k,t,d])=>{const n=k==='lista'?L.filter(e=>!e.ab).length:mios(k);return`<a href="#${Object.keys(APT).find(x=>APT[x]===k)}"><b>${t}</b><span>${d}</span>${n?`<em>${k==='lista'?plural(n,'lista','listas'):n+' en marcha'}</em>`:''}</a>`}).join('')}</div><p class="row"><button data-a="tour">Cómo funciona</button></p>${reco()}`;
+if(!p)return`${window.saludo360?saludo360():''}<h2 class="trama">¿Qué tramas hoy? 🤫</h2><div class="puertas">${PESTS.map(([k,t,d])=>{const n=k==='lista'?L.filter(e=>!e.ab).length:mios(k);return`<a href="#${Object.keys(APT).find(x=>APT[x]===k)}"><b>${t}</b><span>${d}</span>${n?`<em>${k==='lista'?plural(n,'lista','listas'):n+' en marcha'}</em>`:''}</a>`}).join('')}</div><p class="row"><button data-a="tour">Cómo funciona</button></p>${reco()}${tempHtml()}`;
 const[,,que,nuevo]=PESTS.find(x=>x[0]===p),bot=`<p>${que}</p>`,sec=(t,l,c)=>l.length?`<section class="sec"><h2>${t} <span class="n">${l.length}</span></h2>${l.map(c).join('')}</section>`:'';
 if(p==='lista'){const vie=e=>e.ab||!!e.fecha&&lejos(e.fecha,60),o=[...L].sort((a,b)=>(a.fecha||'9')<(b.fecha||'9')?-1:1),v=o.filter(vie).reverse(),a=o.filter(e=>!vie(e));
  return bot+`<button class="go big ancho" data-a="lnueva">${nuevo}</button>${L.length?sec('Mis listas',a.filter(e=>e.d),cartaL)+sec('De otras personas',a.filter(e=>!e.d),cartaL)+sec('Anteriores',v,cartaL)+`<p class="mut" style="margin-top:24px">Las listas se conservan hasta que las borre quien las hizo.</p>${reco()}`:'<div class="vacio"><h2>Aún no tienes listas</h2><p>Aquí verás las tuyas y las que te manden, en cuanto abras su enlace. También las de otros años.</p><div class="row"><button data-a="tour">Cómo funciona</button><button data-a="ldemo">Probar con un ejemplo</button></div></div>'}`}
@@ -428,8 +428,24 @@ const COMP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 const SO={and:['Android',['Abre la app en <b>Chrome</b>.','Toca el menú <b>⋮</b>, arriba a la derecha.','Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b> y confirma.','Abre <b>SecretGift360</b> desde su icono.']],ios:['iPhone',['Abre la app en <b>Safari</b>. Si has llegado desde WhatsApp, copia la dirección aquí abajo y pégala en Safari.','Toca <b>Compartir</b> '+COMP+'.','Desliza y elige <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.','Abre <b>SecretGift360</b> desde su icono y organiza desde ahí: lo que hagas antes en Safari no pasa a la app.']],pc:['Ordenador',['Abre la app en <b>Chrome</b> o <b>Edge</b>.','Pulsa el icono de <b>instalar</b>, a la derecha de la barra de direcciones.','Confirma con <b>Instalar</b>.']]};
 const so=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'and':'pc';
 const guia=(t=so())=>{const d=$('#guia');d.innerHTML=`<div class="ttop"><h2 id="gt">Instalar SecretGift360</h2><button class="x" data-a="gfin" aria-label="Cerrar">×</button></div>${app()?'<p class="note">Ya la estás usando instalada. ¡Todo listo!</p>':'<p>Gratis y en menos de un minuto. Sin tienda de apps.</p>'}${evt?'<button class="go big" data-a="ahora" style="width:100%">Instalar ahora</button>':''}<div class="gtabs" role="tablist">${Object.entries(SO).map(([k,v])=>`<button role="tab" aria-selected="${k===t}" data-a="gtab" data-i="${k}">${v[0]}</button>`).join('')}</div><ol class="pasos">${SO[t][1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol><button data-a="gcopy" id="gcp" style="width:100%">Copiar la dirección</button><p id="gurl" hidden>${WEB}</p><p class="mut">Solo la necesita quien organiza. Quien participa abre su enlace y ya está.</p>`;if(!d.open)d.showModal()};
+// Recordatorios de temporada (v27): opcionales y apagados por defecto. Solo se guarda el móvil mientras están encendidos.
+const tls=(k,v)=>{try{if(v===undefined)return localStorage['secretgift360-'+k];localStorage['secretgift360-'+k]=v}catch{}},
+ tempPuede=()=>HOSTED&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
+ tempOn=()=>tls('temp')==='1',
+ tempHtml=()=>tempPuede()?`<div class="note tempb"><b>🔔 Recordatorios de temporada</b><p class="mut" style="margin:4px 0 12px">Unos pocos avisos al año para organizar con tiempo el amigo invisible, la carta a los Reyes, San Valentín, Sant Jordi o el regalo del profe. Nunca de noche, y no te llegan si ya has usado la app esos días.</p><button data-a="temp"${tempOn()?'':' class="go"'}>${tempOn()?'Apagar los recordatorios':'Encender los recordatorios'}</button></div>`:'';
+async function tempSub(crear){const g=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),5000))]);if(!g)return null;let x=await g.pushManager.getSubscription();
+ if(!x&&crear){const k=await rpc('vapid',{});if(!k)return null;const b=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4));x=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))})}return x}
+async function tempPon(on){try{
+  if(on){if(Notification.permission==='default')await Notification.requestPermission();if(Notification.permission!=='granted')return toast('Para recibirlos hay que permitir los avisos de SecretGift360');
+   const x=await tempSub(true);if(!x)return toast('No se han podido activar ahora. Prueba de nuevo con conexión');await rpc('temp',{sub:x.toJSON(),on_:true});tls('temp','1');tls('tempT',Date.now());toast('Te avisaremos unas pocas veces al año, con tiempo')}
+  else{const x=await tempSub(false);if(x)await rpc('temp',{sub:x.toJSON(),on_:false});tls('temp','0');toast('Ya no recibirás recordatorios de temporada')}
+ }catch(e){toast('No se ha podido guardar. Prueba de nuevo con conexión')}if(location.hash==='#inicio'||!location.hash)render()}
+async function tempUso(){if(!tempOn()||!tempPuede()||Date.now()-(+tls('tempT')||0)<6*36e5||!navigator.onLine)return;try{const x=await tempSub(false);if(x){await rpc('temp',{sub:x.toJSON(),on_:true});tls('tempT',Date.now())}}catch{}}
+function tempOfrece(){if(!tempPuede()||tempOn()||tls('tempOfr')||S.demo)return;tls('tempOfr','1');
+ setTimeout(()=>{if(D.open)return;ask(`<h2>🔔 ¿Te avisamos en fechas señaladas?</h2><p>Unos pocos avisos al año para organizar con tiempo el amigo invisible, la carta a los Reyes, San Valentín o Sant Jordi.</p><p class="mut">Nunca de noche, y no te llegan si ya has usado la app esos días. Puedes quitarlos cuando quieras desde el inicio.</p><div class="row"><button class="go" data-a="tempsi">Sí, avísame</button><button data-a="tempno">No, gracias</button></div>`)},1500)}
 const A={
 ...AV,...AR,...AL,
+temp(){tempPon(!tempOn())},tempsi(){A.shut();tempPon(true)},tempno(){A.shut();toast('De acuerdo. Puedes encenderlos cuando quieras desde el inicio')},
 soy(i){const o=readLink(location.hash),x=o[2][i];let v=null;try{v=localStorage[gkey(o)]}catch{}
  if(!x[2])return ask(`<h2>${esc(x[0])} organiza</h2><p>Su resultado lo ve en su propia app.</p><button data-a="shut">Entendido</button>`);
  if(v!=null&&v!==i)return ask(`<h2>Este móvil ya es de ${esc(o[2][v]?.[0]||'otra persona')}</h2><p>Para que nadie mire el papelito de otro, cada móvil abre solo uno. Si lo compartís, pide a quien organiza tu mensaje individual.</p><button data-a="shut">Entendido</button>`);
@@ -457,7 +473,7 @@ async cp(){if(NAT){NAT.copy(gtext());return toast('Mensaje copiado')}try{await n
 async pick(){if(NAT)return NAT.contacts();try{const c=await navigator.contacts.select(['name','tel'],{multiple:true});addAll(c.map(x=>[x.name?.[0],best(x.tel)]))}catch{toast('No se ha podido abrir la agenda')}},
 del(i){if(fijo())return;yo($('#men')?.value||'');const u=clone(),n=P(i).n;S.people=S.people.filter(p=>p.id!==i);S.ex=S.ex.filter(e=>!e.includes(i));save();render();toast(n+' ya no participa',u)},
 unex(i){if(fijo())return;S.ex.splice(+i,1);save();render()},
-draw(){if(fijo()||robo())return;$('#toast').hidden=true;const f=S.people.filter(p=>!p.me&&!p.tel),r=f.length?{err:'Falta el móvil de '+f.map(p=>p.n).join(', ')+'. Añádelo en Gente.'}:draw(S);if(r.err){$('#derr').innerHTML=`<p class="note err">${esc(r.err)}${!f.length&&S.prev&&S.useprev?' También puedes desmarcar «No repetir las parejas de la vez anterior», en Gente.':''}</p>`;return}S.pairs=r.m;S.vota=null;S.sent=[];S.mass=false;save();render();scrollTo(0,0)},
+draw(){if(fijo()||robo())return;$('#toast').hidden=true;const f=S.people.filter(p=>!p.me&&!p.tel),r=f.length?{err:'Falta el móvil de '+f.map(p=>p.n).join(', ')+'. Añádelo en Gente.'}:draw(S);if(r.err){$('#derr').innerHTML=`<p class="note err">${esc(r.err)}${!f.length&&S.prev&&S.useprev?' También puedes desmarcar «No repetir las parejas de la vez anterior», en Gente.':''}</p>`;return}S.pairs=r.m;S.vota=null;S.sent=[];S.mass=false;save();render();scrollTo(0,0);tempOfrece()},
 mine(){const m=S.people.find(p=>p.me);ask(slip([0,P(S.pairs[m.id]).n])+'<button data-a="shut">Esconder</button>')},
 edita(){EDIT=S.id;ANTES=JSON.stringify([title(),info()]);render()},
 editado(){EDIT='';if(JSON.stringify([title(),info()])!==ANTES)CAMB=S.id;render();scrollTo(0,0)},
@@ -484,6 +500,7 @@ addEventListener('storage',e=>{try{if(e.key===KEY&&e.newValue){const l=JSON.pars
 // la app instalada antes de la v14 arrancaba en #gente
 if(location.hash==='#gente'&&app())history.replaceState(null,'','#inicio');
 render();
+setTimeout(tempUso,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tempUso()});
 if('serviceWorker'in navigator&&HOSTED){navigator.serviceWorker.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
  // el aviso de versión nueva y las novedades los da aviso360.js
 }

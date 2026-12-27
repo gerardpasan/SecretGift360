@@ -34,6 +34,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 
 ## Historial de versiones
 
+- **v27 · 27/12/2026:** «Recordatorios de temporada» al final del inicio, apagados por defecto, y una sola pregunta tras sortear o crear una lista. 10 avisos al año a las 11:00, separados 6 días y nunca a quien ha usado la app en 3 días. Infraestructura nueva: `sg360_push_cfg`, `sg360_temp_subs` (el móvil solo se guarda mientras están encendidos), `sg360_temporada` y la función `sg360-push` (`supabase-temporada.sql`, `sg360-push-*.ts`).
 - **v26 · 27/12/2026:** saludo del inicio que cambia según la hora, el día y las fechas (Navidad, Reyes, San Valentín…), con `saludo360.js` y `saludos.js`.
 - **v25 · 27/12/2026:** se retira «Letra grande»; pie más corto.
 - **v24 · 27/12/2026:** el botón atrás cierra ventanas y avisa antes de salir (`atras360.js`); «Letra grande» en el pie (`colores360.js`).

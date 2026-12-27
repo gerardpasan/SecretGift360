@@ -1,5 +1,14 @@
 [
  {
+  "version": "v27",
+  "fecha": "27/12/2026",
+  "titulo": "Recordatorios de temporada",
+  "cambios": [
+   "Nuevo al final del inicio: «Recordatorios de temporada». Si los enciendes, la app te avisa unas pocas veces al año para organizar con tiempo el amigo invisible, la carta a los Reyes, San Valentín, Sant Jordi o el regalo del profe.",
+   "Vienen apagados. Nunca avisan de noche y no te llegan si ya has usado la app esos días."
+  ]
+ },
+ {
   "version": "v26",
   "fecha": "27/12/2026",
   "titulo": "Un saludo distinto cada rato",
