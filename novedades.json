@@ -1,5 +1,13 @@
 [
  {
+  "version": "v28",
+  "fecha": "27/12/2026",
+  "titulo": "Saludo más tranquilo",
+  "cambios": [
+   "El saludo del inicio ya no lleva botón: solo la frase del momento, para que no moleste."
+  ]
+ },
+ {
   "version": "v27",
   "fecha": "27/12/2026",
   "titulo": "Recordatorios de temporada",
