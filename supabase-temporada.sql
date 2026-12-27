@@ -1,5 +1,5 @@
--- SecretGift360 · Avisos al móvil para los recordatorios de temporada (opcionales, apagados por defecto).
--- Solo se guarda el móvil mientras están encendidos. La función sg360-push los envía; las claves VAPID se generan allí la primera vez.
+-- SecretGift360 · Avisos al móvil para los recordatorios de temporada (activados por defecto desde la v29; solo con los avisos permitidos).
+-- Solo se guarda el móvil mientras están activados. La función sg360-push los envía; las claves VAPID se generan allí la primera vez.
 create table if not exists public.sg360_push_cfg(k text primary key, v jsonb not null);
 alter table public.sg360_push_cfg enable row level security;
 revoke all on public.sg360_push_cfg from anon, authenticated;

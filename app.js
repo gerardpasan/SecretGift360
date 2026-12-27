@@ -1,6 +1,6 @@
 // SecretGift360 by GpM1978. Al cambiar algo, sube VERSION aquí y en sw.js, y ?v= en index.html.
 {
-const VERSION='v28',FECHA='27/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
+const VERSION='v29',FECHA='27/12/2026',WEB='https://secretgift360.appsis360.com/',NAT=window.Android,HOSTED=!NAT&&window.top===window&&/^http/.test(location.protocol);
 const base=()=>HOSTED?location.origin+location.pathname:WEB;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9);
 const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -344,7 +344,7 @@ const lsubmit=(t,bt)=>{const f=t.id;
   const x={name:n,url:u,talla:$('#lz').value.trim(),nota:$('#lo').value.trim(),top:$('#ltop').checked,cant:LX.cant},id=t.dataset.i||LX.id||null;
   lhace(async()=>{const i=await lh('deseo',id,x);LX.id=i;if(LX.foto!==undefined)try{await lh('foto',i,{b64:LX.foto?LX.foto.split(',')[1]:null})}catch(e){location.hash='#'+b;throw e}if(mas){LX={pint:location.hash,cant:1};$('#main').innerHTML=lform(null,`<p class="hecho" role="status">✓ «${esc(n)}» añadido. Llevas ${plural(LT.d.deseos.filter(w=>w.id!==i).length+1,'deseo','deseos')}.</p>`)+atras(b+'-deseos','Deseos');scrollTo(0,0);$('#ln').focus({preventScroll:true});return}location.hash='#'+b+'-deseos';toast(t.dataset.i?'Guardado':'Añadido a tu lista')});return true}
  return false};
-const lchange=async t=>{if(t.id==='lver'){lhace(()=>lh('ver'));return true}if(t.id==='lfile'){const f=t.files[0];if(!f)return true;try{const u=await lfotoLee(f);if(!$('#lfo'))return true;LX.foto=u;$('#lfo').innerHTML=lfo()}catch{toast('No se puede leer esa foto. Prueba con otra o con una captura.')}return true}return false};
+const lchange=async t=>{if(t.id==='tempChk'){t.disabled=true;await tempPon(t.checked);return true}if(t.id==='lver'){lhace(()=>lh('ver'));return true}if(t.id==='lfile'){const f=t.files[0];if(!f)return true;try{const u=await lfotoLee(f);if(!$('#lfo'))return true;LX.foto=u;$('#lfo').innerHTML=lfo()}catch{toast('No se puede leer esa foto. Prueba con otra o con una captura.')}return true}return false};
 /* tarjetas de la pantalla de inicio */
 let FI='';
 const lejos=(d,n)=>{const[y,m,x]=d.split('-').map(Number);return Date.now()>new Date(y,m-1,x+n).getTime()};
@@ -428,24 +428,25 @@ const COMP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 const SO={and:['Android',['Abre la app en <b>Chrome</b>.','Toca el menú <b>⋮</b>, arriba a la derecha.','Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b> y confirma.','Abre <b>SecretGift360</b> desde su icono.']],ios:['iPhone',['Abre la app en <b>Safari</b>. Si has llegado desde WhatsApp, copia la dirección aquí abajo y pégala en Safari.','Toca <b>Compartir</b> '+COMP+'.','Desliza y elige <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.','Abre <b>SecretGift360</b> desde su icono y organiza desde ahí: lo que hagas antes en Safari no pasa a la app.']],pc:['Ordenador',['Abre la app en <b>Chrome</b> o <b>Edge</b>.','Pulsa el icono de <b>instalar</b>, a la derecha de la barra de direcciones.','Confirma con <b>Instalar</b>.']]};
 const so=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'and':'pc';
 const guia=(t=so())=>{const d=$('#guia');d.innerHTML=`<div class="ttop"><h2 id="gt">Instalar SecretGift360</h2><button class="x" data-a="gfin" aria-label="Cerrar">×</button></div>${app()?'<p class="note">Ya la estás usando instalada. ¡Todo listo!</p>':'<p>Gratis y en menos de un minuto. Sin tienda de apps.</p>'}${evt?'<button class="go big" data-a="ahora" style="width:100%">Instalar ahora</button>':''}<div class="gtabs" role="tablist">${Object.entries(SO).map(([k,v])=>`<button role="tab" aria-selected="${k===t}" data-a="gtab" data-i="${k}">${v[0]}</button>`).join('')}</div><ol class="pasos">${SO[t][1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol><button data-a="gcopy" id="gcp" style="width:100%">Copiar la dirección</button><p id="gurl" hidden>${WEB}</p><p class="mut">Solo la necesita quien organiza. Quien participa abre su enlace y ya está.</p>`;if(!d.open)d.showModal()};
-// Recordatorios de temporada (v27): opcionales y apagados por defecto. Solo se guarda el móvil mientras están encendidos.
+// Recordatorios de temporada: activados por defecto (v29), con una casilla pequeña al final del inicio. Solo llegan si el móvil permite los avisos.
 const tls=(k,v)=>{try{if(v===undefined)return localStorage['secretgift360-'+k];localStorage['secretgift360-'+k]=v}catch{}},
  tempPuede=()=>HOSTED&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
- tempOn=()=>tls('temp')==='1',
- tempHtml=()=>tempPuede()?`<div class="note tempb"><b>🔔 Recordatorios de temporada</b><p class="mut" style="margin:4px 0 12px">Unos pocos avisos al año para organizar con tiempo el amigo invisible, la carta a los Reyes, San Valentín, Sant Jordi o el regalo del profe. Nunca de noche, y no te llegan si ya has usado la app esos días.</p><button data-a="temp"${tempOn()?'':' class="go"'}>${tempOn()?'Apagar los recordatorios':'Encender los recordatorios'}</button></div>`:'';
+ tempOn=()=>tls('temp')!=='0',
+ tempHtml=()=>{if(!tempPuede())return'';const p=Notification.permission;return`<div class="tempmini"><label><input type="checkbox" id="tempChk"${tempOn()?' checked':''}><span>Recordatorios de temporada <span class="mut">· unos pocos al año</span></span></label>${tempOn()&&p==='default'?'<button class="lk" data-a="temp">Permitir avisos</button>':tempOn()&&p==='denied'?'<span class="mut">Los avisos están bloqueados en este dispositivo.</span>':''}</div>`};
 async function tempSub(crear){const g=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),5000))]);if(!g)return null;let x=await g.pushManager.getSubscription();
  if(!x&&crear){const k=await rpc('vapid',{});if(!k)return null;const b=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4));x=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))})}return x}
 async function tempPon(on){try{
   if(on){if(Notification.permission==='default')await Notification.requestPermission();if(Notification.permission!=='granted')return toast('Para recibirlos hay que permitir los avisos de SecretGift360');
    const x=await tempSub(true);if(!x)return toast('No se han podido activar ahora. Prueba de nuevo con conexión');await rpc('temp',{sub:x.toJSON(),on_:true});tls('temp','1');tls('tempT',Date.now());toast('Te avisaremos unas pocas veces al año, con tiempo')}
-  else{const x=await tempSub(false);if(x)await rpc('temp',{sub:x.toJSON(),on_:false});tls('temp','0');toast('Ya no recibirás recordatorios de temporada')}
- }catch(e){toast('No se ha podido guardar. Prueba de nuevo con conexión')}if(location.hash==='#inicio'||!location.hash)render()}
-async function tempUso(){if(!tempOn()||!tempPuede()||Date.now()-(+tls('tempT')||0)<6*36e5||!navigator.onLine)return;try{const x=await tempSub(false);if(x){await rpc('temp',{sub:x.toJSON(),on_:true});tls('tempT',Date.now())}}catch{}}
-function tempOfrece(){if(!tempPuede()||tempOn()||tls('tempOfr')||S.demo)return;tls('tempOfr','1');
- setTimeout(()=>{if(D.open)return;ask(`<h2>🔔 ¿Te avisamos en fechas señaladas?</h2><p>Unos pocos avisos al año para organizar con tiempo el amigo invisible, la carta a los Reyes, San Valentín o Sant Jordi.</p><p class="mut">Nunca de noche, y no te llegan si ya has usado la app esos días. Puedes quitarlos cuando quieras desde el inicio.</p><div class="row"><button class="go" data-a="tempsi">Sí, avísame</button><button data-a="tempno">No, gracias</button></div>`)},1500)}
+  else{const x=Notification.permission==='granted'?await tempSub(false):null;if(x)await rpc('temp',{sub:x.toJSON(),on_:false});tls('temp','0');toast('Ya no recibirás recordatorios de temporada')}
+ }catch(e){toast('No se ha podido guardar. Prueba de nuevo con conexión')}finally{if(document.body.classList.contains('port')&&!D.open)render()}}
+async function tempUso(){if(!tempOn()||!tempPuede()||Notification.permission!=='granted'||Date.now()-(+tls('tempT')||0)<6*36e5||!navigator.onLine)return;try{const x=await tempSub(true);if(x&&tempOn()){await rpc('temp',{sub:x.toJSON(),on_:true});tls('tempT',Date.now())}}catch{}}
+/* el permiso del móvil hay que pedirlo: una sola vez, tras sortear o crear una lista */
+function tempOfrece(){if(!tempPuede()||!tempOn()||Notification.permission!=='default'||tls('tempOfr')||S.demo)return;tls('tempOfr','1');
+ setTimeout(()=>{if(D.open)return;ask(`<h2>🔔 ¿Te avisamos en fechas señaladas?</h2><p>Unos pocos avisos al año para preparar con tiempo el amigo invisible, los Reyes, San Valentín o Sant Jordi. Nunca de noche.</p><div class="row"><button class="go" data-a="tempsi">Sí, avísame</button><button data-a="tempno">No, gracias</button></div>`)},1500)}
 const A={
 ...AV,...AR,...AL,
-temp(){tempPon(!tempOn())},tempsi(){A.shut();tempPon(true)},tempno(){A.shut();toast('De acuerdo. Puedes encenderlos cuando quieras desde el inicio')},
+temp(){tempPon(true)},tempsi(){A.shut();tempPon(true)},tempno(){A.shut();tls('temp','0');toast('De acuerdo. Puedes activarlos al final del inicio')},
 soy(i){const o=readLink(location.hash),x=o[2][i];let v=null;try{v=localStorage[gkey(o)]}catch{}
  if(!x[2])return ask(`<h2>${esc(x[0])} organiza</h2><p>Su resultado lo ve en su propia app.</p><button data-a="shut">Entendido</button>`);
  if(v!=null&&v!==i)return ask(`<h2>Este móvil ya es de ${esc(o[2][v]?.[0]||'otra persona')}</h2><p>Para que nadie mire el papelito de otro, cada móvil abre solo uno. Si lo compartís, pide a quien organiza tu mensaje individual.</p><button data-a="shut">Entendido</button>`);

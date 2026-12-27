@@ -15,7 +15,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 - Lista de deseos (`#d…`): un solo enlace para todo el grupo, en Supabase (`supabase-listas.sql`). No caduca: se conserva hasta que la borra quien la hizo. `#m…` es el acceso privado del dueño para otro móvil.
 - Votación en directo (`#v…`): nombres y notas en Supabase, tablas `sg360_` (`supabase-votacion.sql`), que se borran a los 30 días.
 
-**Versión actual: v23 (25/12/2026).** Aparece en el pie de la app.
+**Versión actual: v29 (27/12/2026).** Aparece en el pie de la app.
 
 ## Al hacer cambios
 
@@ -34,6 +34,7 @@ Regalos en secreto, en tres apartados: **Amigo invisible** (sorteo por WhatsApp)
 
 ## Historial de versiones
 
+- **v29 · 27/12/2026:** recordatorios de temporada activados por defecto, en una casilla pequeña al final del inicio para quitarlos, como en NextStop360. Solo llegan con los avisos permitidos; la pregunta única tras sortear o crear una lista se conserva para pedir ese permiso, y «No, gracias» los desmarca. `atras360.js`: al cerrar una ventana ya no se deshace el cambio de pantalla que viene después (por ejemplo, al borrar o copiar una lista).
 - **v28 · 27/12/2026:** el saludo del inicio ya no lleva botón.
 - **v27 · 27/12/2026:** «Recordatorios de temporada» al final del inicio, apagados por defecto, y una sola pregunta tras sortear o crear una lista. 10 avisos al año a las 11:00, separados 6 días y nunca a quien ha usado la app en 3 días. Infraestructura nueva: `sg360_push_cfg`, `sg360_temp_subs` (el móvil solo se guarda mientras están encendidos), `sg360_temporada` y la función `sg360-push` (`supabase-temporada.sql`, `sg360-push-*.ts`).
 - **v26 · 27/12/2026:** saludo del inicio que cambia según la hora, el día y las fechas (Navidad, Reyes, San Valentín…), con `saludo360.js` y `saludos.js`.

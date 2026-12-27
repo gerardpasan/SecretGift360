@@ -1,5 +1,15 @@
 [
  {
+  "version": "v29",
+  "fecha": "27/12/2026",
+  "titulo": "Recordatorios más discretos",
+  "cambios": [
+   "Los recordatorios de temporada vienen activados y ocupan una sola línea al final del inicio. Desmárcala si no los quieres.",
+   "Solo llegan si has permitido los avisos de la app.",
+   "Arreglado: al borrar o copiar una lista, a veces no se cambiaba de pantalla."
+  ]
+ },
+ {
   "version": "v28",
   "fecha": "27/12/2026",
   "titulo": "Saludo más tranquilo",
